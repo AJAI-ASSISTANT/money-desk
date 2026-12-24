@@ -1329,7 +1329,16 @@ function relayWatch() {
   try { db.doc('relayans/' + me).onSnapshot(sn => { try { if (sn && sn.exists) relayShow(sn.data()); } catch (e) {} }); } catch (e) {}
 }
 async function relayAsk(text, again) {
-  if (!db || !me) { $('status').textContent = 'Still connecting to the desk. Reload the page and ask again.'; return; }
+  for (let i = 0; i < 100 && (!db || !me) && !window.__deskConn; i++) await new Promise(r => setTimeout(r, 300));
+  for (let i = 0; i < 20 && (!db || !me); i++) await new Promise(r => setTimeout(r, 300));
+  if (!db || !me) {
+    const why = window.__deskConn === 'signin' ? 'Sign in to Claude, then press it again: the desk answers signed-in visitors.' : 'This view cannot reach the desk. Open the Money Desk app link instead: it works in any browser.';
+    $('status').textContent = why;
+    const box = typeof inRelay !== 'undefined' && inRelay && inRelay.isConnected ? inRelay : null;
+    const html = '<p style="margin:4px 0">' + esc(why) + '</p><p style="margin:4px 0"><a href="https://ajai-assistant.github.io/money-desk/" target="_blank" rel="noopener">Open the Money Desk app</a></p>';
+    if (box) { box.innerHTML = html; inRelay = null; } else if (typeof addMsg === 'function') addMsg('ai', why);
+    return;
+  }
   relayWatch();
   if (!again) { addMsg('me', text); remember('me', text); }
   history.push({ role: 'user', content: text });
@@ -1807,8 +1816,8 @@ async function bookCatalog(q) {
     const sale = it.saleInfo && it.saleInfo.listPrice ? it.saleInfo.listPrice.amount : null;
     add({ title: v.title + (v.subtitle ? ': ' + v.subtitle : ''), author: (v.authors || []).slice(0, 2).join(', '), year: (v.publishedDate || '').slice(0, 4), pages: v.pageCount, isbn: i13,
       cover: ((v.imageLinks || {}).thumbnail || '').replace(/^http:/, 'https:'), page: (v.infoLink || '').replace(/^http:/, 'https:'), src: 'Google Books', price: sale, cat: (v.categories || []).join(', ') }); });
-  if (!ol && !gb) { note.textContent = 'The book catalogs could not be reached from this view, so the answer below searches the web live instead.'; return; }
-  note.textContent = out.length ? out.length + ' found in Open Library and Google Books. Tap one for live prices and resale value.' : 'No book matched in the catalogs. The answer below searches the web live.';
+  if (!ol && !gb) { note.textContent = ''; grid.__books = []; return; }
+  note.textContent = out.length ? out.length + ' found in Open Library and Google Books. Tap one for live prices and resale value.' : '';
   grid.innerHTML = out.slice(0, 16).map((b, n) => `<div class="bkcard">${b.cover && /^https:\/\//.test(b.cover) ? `<img src="${esc(b.cover)}" alt="" loading="lazy">` : '<img alt="">'}<div class="bkm"><b>${esc(b.title).slice(0, 140)}</b>${esc(b.author || 'Author unknown')}${b.year ? ' · ' + esc(String(b.year)) : ''}${b.eds ? ' · ' + b.eds + ' editions' : ''}${b.pages ? ' · ' + b.pages + ' pages' : ''}${b.isbn ? '<br>ISBN ' + esc(b.isbn) : ''}${b.price ? '<br>List $' + esc(String(b.price)) : ''}
     <div class="bkl">${b.page && /^https:\/\//.test(b.page) ? `<a href="${esc(b.page)}" target="_blank" rel="noopener">${esc(b.src)}</a>` : ''}${bkLinks(b.isbn, b.title + ' ' + (b.author || '')).map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join('')}</div>
     <button type="button" data-bk="${n}">Prices and resale value</button></div></div>`).join('');
@@ -1816,7 +1825,7 @@ async function bookCatalog(q) {
 }
 $('bkcat').addEventListener('click', e => { const b = e.target.closest('button[data-bk]'); if (!b) return; const x = ($('bkcat').__books || [])[+b.dataset.bk]; if (!x) return;
   inAsk(`Prices and resale value for the book "${x.title}"${x.author ? ' by ' + x.author : ''}${x.isbn ? ', ISBN ' + x.isbn : ''}. Search live: new and used prices now on Amazon, eBay (recent SOLD prices), AbeBooks, ThriftBooks and buyback sites, which editions are worth more, and whether it is worth buying to resell after fees. Show a price comparison table.`, $('booksec')); });
-$('bkqgo').addEventListener('click', () => { const x = $('bkq').value.trim(); if (!x) return; bookCatalog(x.slice(0, 200)); goAsk(`Look up "${x.slice(0, 300)}" as a book or a list of books: what it is, release date, format and edition, current new and used prices on the main sites, how well it sells, and whether it is worth buying to read, to resell, or as a model for a book of my own. If the catalog shows several matches, cover the most likely one first and name the others.` + LIVE); });
+$('bkqgo').addEventListener('click', () => { const x = $('bkq').value.trim(); if (!x) return; bookCatalog(x.slice(0, 200)); goAsk(`Look up "${x.slice(0, 300)}" as a book or a list of books: what it is, release date, format and edition, current new and used prices on the main sites, how well it sells, and whether it is worth buying to read, to resell, or as a model for a book of my own. Start with a short table of the matching books (title, author, year, format, ISBN where known, current new and used price), most likely match first, then go deeper on that one.` + LIVE); });
 $('bkq').addEventListener('keydown', e => { if (e.key === 'Enter') $('bkqgo').click(); });
 $('bkrgo').addEventListener('click', () => { const x = $('bkr').value.trim(); if (x) goAsk(`Can I resell this book for a profit? "${x.slice(0, 800)}". Search live: what this exact edition and condition has recently SOLD for (not just listed) on Amazon, eBay, AbeBooks and the buyback sites, the best place to sell it, every fee and shipping cost, the profit after all of it, and how fast it tends to sell. If it is not worth it, say so plainly.`); });
 const money0 = n => '$' + (Math.round(n * 100) / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -2120,8 +2129,8 @@ let sampleDone = false, pendAsk = [];
 (async () => {
   try {
     const [d, u] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
-    if (!d || !u) return; const id = await u.id(); if (!id) return;
-    db = d; me = id; recDb = d; recMe = id;
+    if (!d || !u) { window.__deskConn = 'none'; return; } const id = await u.id(); if (!id) { window.__deskConn = 'signin'; return; }
+    db = d; me = id; recDb = d; recMe = id; window.__deskConn = 'ok';
     if (shown.length) saveRemote();
     const own = await d.doc('records/' + id).get();
     if (own.exists && !(own.metadata && own.metadata.fromCache)) {
@@ -2387,7 +2396,16 @@ function relayWatch() {
   try { db.doc('sdrelayans/' + me).onSnapshot(sn => { try { if (sn && sn.exists) relayShow(sn.data()); } catch (e) {} }); } catch (e) {}
 }
 async function relayAsk(text, again) {
-  if (!db || !me) { $('status').textContent = 'Still connecting to the desk. Reload the page and ask again.'; return; }
+  for (let i = 0; i < 100 && (!db || !me) && !window.__deskConn; i++) await new Promise(r => setTimeout(r, 300));
+  for (let i = 0; i < 20 && (!db || !me); i++) await new Promise(r => setTimeout(r, 300));
+  if (!db || !me) {
+    const why = window.__deskConn === 'signin' ? 'Sign in to Claude, then press it again: the desk answers signed-in visitors.' : 'This view cannot reach the desk. Open the Money Desk app link instead: it works in any browser.';
+    $('status').textContent = why;
+    const box = typeof inRelay !== 'undefined' && inRelay && inRelay.isConnected ? inRelay : null;
+    const html = '<p style="margin:4px 0">' + esc(why) + '</p><p style="margin:4px 0"><a href="https://ajai-assistant.github.io/money-desk/" target="_blank" rel="noopener">Open the Money Desk app</a></p>';
+    if (box) { box.innerHTML = html; inRelay = null; } else if (typeof addMsg === 'function') addMsg('ai', why);
+    return;
+  }
   relayWatch();
   if (!again) { addMsg('me', text); remember('me', text); }
   history.push({ role: 'user', content: text });
@@ -3206,9 +3224,9 @@ if (!shown.length) greet();
 (async () => {
   try {
     const [d, u] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
-    if (!d || !u) return;
+    if (!d || !u) { window.__deskConn = window.__deskConn || 'none'; return; }
     const id = await u.id();
-    if (!id) return;
+    if (!id) { window.__deskConn = window.__deskConn || 'signin'; return; }
     db = d; me = id;
     ledgerDb = d; ledgerMe = id;
     try {
