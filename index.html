@@ -328,6 +328,13 @@ details.sub>summary{cursor:pointer;list-style:none;padding:12px 0;font-weight:70
 details.sub>summary::-webkit-details-marker{display:none}details.sub>summary:after{content:"▾";opacity:.7;transition:transform .2s}details.sub[open]>summary:after{transform:rotate(180deg)}
 details.sub[open]{padding-bottom:12px}.calcpick{display:flex;gap:10px;align-items:center;font-weight:700}.calcpick select{flex:1;max-width:320px;padding:10px 12px;border-radius:12px;font-size:16px}
 .vslot:empty{display:none}
+.inans{margin:12px 0;padding:12px 14px;border:1px solid rgba(46,230,166,.45);border-radius:14px;background:rgba(6,20,22,.55)}
+.inans .inhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:6px}.inans .inhead b{color:var(--mint,#2ee6a6);letter-spacing:.5px}
+.inans .inq{flex:1 1 160px;opacity:.8}.inans .inbtns{display:flex;gap:6px;flex-wrap:wrap}.inans .inbtns button{padding:6px 10px;border-radius:10px;font-size:13px}
+.inans .inbody{line-height:1.5}.inans .src{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:13px}
+.bkcat{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin:10px 0}.bkcard{display:flex;gap:10px;padding:10px;border:1px solid rgba(120,200,255,.2);border-radius:12px;background:rgba(10,20,36,.45)}
+.bkcard img{width:56px;height:84px;object-fit:cover;border-radius:4px;flex:none;background:#123}.bkcard .bkm{min-width:0;font-size:13px;line-height:1.35}.bkcard b{display:block;font-size:14px}
+.bkcard .bkl{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px}.bkcard button{margin-top:6px;padding:5px 9px;font-size:12px;border-radius:9px}
 </style>
 <style id="sdstyle">
 
@@ -824,6 +831,7 @@ body.stopen nav,body.stopen #nav{visibility:hidden}
     <h3 class="sub">Live library</h3>
     <div class="chips" id="bklib"></div>
     <div class="row" style="margin-top:8px"><input id="bkq" placeholder="A title, author, genre or ISBN" aria-label="Book search" style="flex:1;min-width:200px"><button class="go" id="bkqgo" type="button">Look it up</button></div>
+    <div id="bkcatnote" class="small" aria-live="polite"></div><div id="bkcat" class="bkcat"></div>
     <h3 class="sub">Resell check</h3>
     <textarea id="bkr" rows="2" placeholder="ISBN or title, edition and condition: 9780134685991, Effective Java 3rd ed, used good, $4 at a thrift store" aria-label="Book to resell" style="width:100%"></textarea>
     <div class="row" style="margin-top:8px"><button class="go" id="bkrgo" type="button">What can I sell it for?</button></div>
@@ -1313,6 +1321,7 @@ function relayShow(d) {
   const { body, found } = splitPlays(String(a.text).slice(0, 12000));
   addMsg('ai', body || String(a.text), [], found); remember('ai', body || String(a.text), [], found);
   history.push({ role: 'assistant', content: body });
+  if (inRelay && inRelay.isConnected) { inRelay.innerHTML = render(body || String(a.text)); inRelay = null; }
   $('status').textContent = 'Answered by the desk. Ask anything else the same way.';
 }
 function relayWatch() {
@@ -1359,7 +1368,7 @@ async function ask(text, again) {
     live.remove(); history.pop();
     if (job.stalled && !again) { $('status').textContent = 'The answer went quiet, so the desk asked again…'; window.__ajNote && window.__ajNote('An answer went quiet and was asked again'); setTimeout(() => ask(text, true), 50); return; }
     if (wasStopped(job, e)) { addMsg('ai', job.stalled ? 'That answer went quiet twice, so I stopped it. Ask again, or switch Deep off for a quicker answer.' : 'Stopped. I did nothing more on that request.'); remember('ai', 'Stopped. I did nothing more on that request.'); $('status').textContent = 'Stopped.'; return; }
-    addMsg('ai', e && e.code === 'rate_limited' ? 'Too many questions in a short time. Wait a minute and ask again.' : e && e.code === 'not_granted' ? 'The assistant needs your OK to run. Press Send again and allow it.' : 'The assistant could not answer (' + ((e && (e.message || e.code)) || 'unknown') + ').');
+    addMsg('ai', e && e.code === 'rate_limited' ? 'Too many questions in a short time. Wait a minute and ask again.' : e && e.code === 'not_granted' ? (window.mdKeyPanel ? 'Turn on the assistant first: tap "Turn on assistant" at the top. It takes about 2 minutes, once.' : 'The assistant needs your OK to run. Press Send again and allow it.') : 'The assistant could not answer (' + ((e && (e.message || e.code)) || 'unknown') + ').');
     $('status').textContent = '';
   } finally { busy = false; chatJob = null; clearInterval(stall); try { clearTimeout(hint); } catch (e) {} sb.remove(); endJob(job); $('send').textContent = 'Send'; }
 }
@@ -1551,8 +1560,7 @@ function acctForPrompt() {
   return (have.length ? `\nACCOUNTS THEY ALREADY HAVE: ${have.join(', ')}. Sign-up bonuses at these are used up unless the status is "signed up"; use these for odds shopping and existing-customer promos.` : '') + (skip.length ? `\nTHEY DO NOT WANT: ${skip.join(', ')}.` : '');
 }
 $('acctnext').addEventListener('click', () => {
-  try { window.history.replaceState(null, '', '#ask'); } catch (x) {} showView();
-  ask('Looking at my Accounts hub, which accounts should I open next, in order, for the most money soonest? For each: the current sign-up offer, its real value after the rules, and exactly what to do first.');
+  inAsk('Looking at my Accounts hub, which accounts should I open next, in order, for the most money soonest? For each: the current sign-up offer, its real value after the rules, and exactly what to do first.');
 });
 drawAccts();
 
@@ -1601,8 +1609,7 @@ Return JSON only: {"quotes":[{"symbol":"NVDA","name":"NVIDIA","price":123.45,"ch
 }
 function research(t) {
   t = String(t || '').trim(); if (!t) return;
-  try { window.history.replaceState(null, '', '#ask'); } catch (x) {} showView(); scrollTo(0, 0);
-  ask(`Research ${t} as a stock, for someone deciding whether to buy, hold or sell. Live and sourced: current price and where it trades in its 52-week range; the latest quarter (revenue, profit, guidance) and the next earnings date; valuation against its peers; the news that moved it this month; what analysts expect; the bull case and the bear case; the biggest risks. End with what would make it a buy, what would make it a sell, and how it fits a long-term portfolio. No guarantees, and say plainly where the facts are uncertain.`);
+  inAsk(`Research ${t} as a stock, for someone deciding whether to buy, hold or sell. Live and sourced: current price and where it trades in its 52-week range; the latest quarter (revenue, profit, guidance) and the next earnings date; valuation against its peers; the news that moved it this month; what analysts expect; the bull case and the bear case; the biggest risks. End with what would make it a buy, what would make it a sell, and how it fits a long-term portfolio. No guarantees, and say plainly where the facts are uncertain.`);
 }
 $('tickadd').addEventListener('click', () => { const k = sym($('tick').value); if (!k) return; if (!mk.watch.some(w => w.s === k)) mk.watch.push({ s: k }); $('tick').value = ''; saveMk(); drawStocks(); });
 $('tick').addEventListener('keydown', e => { if (e.key === 'Enter') $('tickadd').click(); });
@@ -1622,7 +1629,7 @@ function drawSize() {
 ['za', 'zr', 'ze', 'zs'].forEach(x => $(x).addEventListener('input', drawSize));
 const SCH = ['How is the market doing today and why', 'Earnings this week that could move big', 'Best low-cost index funds for long-term growth', 'Stocks near their 52-week lows with strong earnings', 'What is the safest way to grow $10,000 over 5 years', 'Crypto: what is moving today, and the real risks', 'Best dividend stocks and ETFs for monthly income', 'Upcoming IPOs worth watching', 'Explain options simply, and the risks, before I try them'];
 $('schips').innerHTML = SCH.map(c => `<button type="button">${esc(c)}</button>`).join('');
-$('schips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; try { window.history.replaceState(null, '', '#ask'); } catch (x) {} showView(); ask(b.textContent); });
+$('schips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; inAsk(b.textContent, $('stocksec')); });
 function stocksForPrompt() {
   if (!mk.pos.length && !mk.watch.length) return '';
   return `\nTHEIR STOCKS: watching ${mk.watch.map(w => w.s).join(', ') || 'none'}; holding ${mk.pos.map(x => `${x.n} ${x.s} at $${x.c}`).join(', ') || 'nothing'}. For any stock question search for the current price and say its time and source.`;
@@ -1635,7 +1642,64 @@ if (!Array.isArray(deals.list)) deals = { list: [] };
 const saveDeals = () => store.set('deals', deals);
 const usd0 = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString();
 const nv = id => Number(document.getElementById(id).value) || 0;
-function goAsk(t) { try { window.history.replaceState(null, '', '#ask'); } catch (x) {} showView(); scrollTo(0, 0); ask(t); }
+/* IN-SECTION ANSWERS (24 Dec, Joshua: "allow for all questions to be answered within their windows").
+   A question asked from any section is answered INSIDE that section, never by jumping to Ask. The Q and A
+   are also kept in the chat, so "Continue in chat" carries on from there. */
+function goAskChat(t) { try { window.history.replaceState(null, '', '#ask'); } catch (x) {} showView(); scrollTo(0, 0); ask(t); }
+let inRelay = null;
+function inFriendly(e) {
+  const c = e && e.code;
+  if (c === 'not_granted') return window.mdKeyPanel ? 'KEY' : 'The assistant needs your OK to run. Press the button again and allow it.';
+  if (c === 'rate_limited') return 'Too many questions in a short time. Wait a minute and press it again.';
+  if (e && e.message && c && !/^[A-Z_]+$/.test(e.message) && e.message.length < 300) return e.message;
+  return 'The assistant could not answer just now. Press it again in a moment.';
+}
+function inBox(sec) {
+  let b = sec.querySelector(':scope > .inans');
+  if (!b) {
+    b = document.createElement('div'); b.className = 'inans'; b.setAttribute('aria-live', 'polite');
+    const after = sec.querySelector(':scope > p.small') || sec.querySelector(':scope > h2') || sec.querySelector(':scope > .row');
+    if (after && after.nextSibling) sec.insertBefore(b, after.nextSibling); else if (after) sec.appendChild(b); else sec.prepend(b);
+  }
+  return b;
+}
+async function inAsk(text, sec) {
+  text = String(text || '').trim(); if (!text) return;
+  sec = sec || document.querySelector('main [data-v="' + document.body.dataset.view + '"]');
+  if (!sec || sec.dataset.v === 'ask') { goAskChat(text); return; }
+  const box = inBox(sec);
+  if (box.__job) { try { box.__job.c.abort(); } catch (e) {} }
+  box.innerHTML = '<div class="inhead"><b>Answer</b><span class="inq small"></span><span class="inbtns"><button type="button" class="instop">Stop</button><button type="button" class="inchat">Continue in chat</button><button type="button" class="inclose" aria-label="Close the answer">✕</button></span></div><div class="inbody"><span class="spin"></span> Searching live sources…</div>';
+  box.querySelector('.inq').textContent = text.length > 160 ? text.slice(0, 160) + '…' : text;
+  const body = box.querySelector('.inbody'), stopB = box.querySelector('.instop');
+  box.querySelector('.inclose').onclick = () => { if (box.__job) try { box.__job.c.abort(); } catch (e) {} box.remove(); };
+  box.querySelector('.inchat').onclick = () => { try { window.history.replaceState(null, '', '#ask'); } catch (x) {} showView(); scrollTo(0, 0); setTimeout(() => $('q').focus(), 100); };
+  try { box.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
+  for (let i = 0; i < 40 && !sample && !sampleDone; i++) await new Promise(r => setTimeout(r, 300));
+  if (!sample) {
+    inRelay = body; stopB.hidden = true;
+    body.innerHTML = '<span class="spin"></span> Sent to the desk. The answer appears right here, usually within a minute or two. You can keep using the page.';
+    relayAsk(text); return;
+  }
+  const job = startJob(); box.__job = job; stopB.onclick = () => { try { job.c.abort(); } catch (e) {} };
+  const input = [{ role: 'user', content: SYSTEM() + '\n\n---\nConversation so far follows; answer the last message. The person asked this from the ' + (sec.getAttribute('aria-label') || sec.dataset.v) + ' section: answer it fully right here, with visuals where they help.' }, { role: 'assistant', content: 'Understood.' }, ...history.slice(-6), { role: 'user', content: text }];
+  try {
+    const r = await sample(input, { webSearch: canSearch, modelTier: 'default', cache: false, signal: job.c.signal, onText: ({ text: t }) => { body.innerHTML = render(splitPlays(t).body || 'Researching…'); } });
+    const { body: t, found } = splitPlays(r.text || '');
+    body.innerHTML = render(t || 'No answer came back. Press it again.');
+    if (r.sources && r.sources.length) { const sdiv = document.createElement('div'); sdiv.className = 'src'; r.sources.slice(0, 6).forEach(x => { if (!/^https?:\/\//.test(x.url || '')) return; const a = document.createElement('a'); a.href = x.url; a.textContent = (x.title || x.url).slice(0, 60); a.target = '_blank'; a.rel = 'noopener'; sdiv.appendChild(a); }); body.appendChild(sdiv); }
+    const f = (found || []).map(cleanPlay).filter(Boolean);
+    if (f.length) { const key = 'i' + Date.now().toString(36); lastPlays[key] = f; const g = document.createElement('div'); g.className = 'opps'; g.style.marginTop = '10px'; g.innerHTML = f.map((o, i) => oppCard(o, i, key)).join(''); body.appendChild(g); }
+    history.push({ role: 'user', content: text }, { role: 'assistant', content: t });
+    addMsg('me', text); remember('me', text); addMsg('ai', t || '', r.sources, f); remember('ai', t || '', r.sources, f);
+  } catch (e) {
+    if (wasStopped(job, e)) { body.textContent = 'Stopped. Nothing more was done.'; }
+    else { const m = inFriendly(e);
+      if (m === 'KEY') { body.innerHTML = '<p style="margin:4px 0"><b>Turn on the assistant first.</b> It takes about 2 minutes, once, with your own free key.</p><button type="button" class="go inkey">Turn on assistant</button>'; body.querySelector('.inkey').onclick = () => window.mdKeyPanel(true); }
+      else body.textContent = m; }
+  } finally { endJob(job); if (box.__job === job) box.__job = null; stopB.hidden = true; }
+}
+function goAsk(t) { inAsk(t); }
 function dealPrompt(x) {
   return `Is this a good deal to buy and resell or rent out? "${x}". Search live: comparable sold or listed prices near that place (cars: similar year, trim and miles; property: recent sales and rents within a mile), the fair value range with sources, known problems for that model or area, the title, history or lien checks to run, and the hidden costs (fees, tax, repairs, insurance, transport). Then give: the most I should pay, the price I can realistically sell or rent for, the profit after every cost, how long it should take, and the red flags. Say plainly if it is not a deal.`;
 }
@@ -1723,7 +1787,36 @@ chipBox('bklib', BKLIB, LIVE);
 chipBox('bkchips', BKCHIPS, ' Use live search, give real sites and current prices with links, and count every fee.');
 chipBox('bkpub', BKPUB, ' Use live search for current platforms, royalty rates and examples, and give exact first steps.');
 $('bklinks').innerHTML = BKLINKS.map(([g, a]) => `<div style="margin:6px 0"><b>${esc(g)}:</b> <span style="display:inline-flex;flex-wrap:wrap;gap:4px 12px">${a.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener" style="white-space:nowrap">${esc(n)}</a>`).join('')}</span></div>`).join('');
-$('bkqgo').addEventListener('click', () => { const x = $('bkq').value.trim(); if (x) goAsk(`Look up "${x.slice(0, 300)}" as a book or a list of books: what it is, release date, format and edition, current new and used prices on the main sites, how well it sells, and whether it is worth buying to read, to resell, or as a model for a book of my own.` + LIVE); });
+/* THE BOOK CATALOG (24 Dec): every book on the planet that the two biggest open catalogs know, found in
+   seconds and shown as cards, before the assistant adds live prices. Open Library (Internet Archive, tens of
+   millions of editions) and Google Books, no keys. Where a page cannot reach them, it says so and the
+   assistant's live search still answers. */
+const bkLinks = (isbn, q) => { const k = encodeURIComponent(isbn || q); return [['Amazon', 'https://www.amazon.com/s?k=' + k], ['eBay sold', 'https://www.ebay.com/sch/i.html?_nkw=' + k + '&LH_Sold=1&LH_Complete=1'], ['BookScouter', isbn ? 'https://bookscouter.com/book/' + encodeURIComponent(isbn) : 'https://bookscouter.com/'], ['AbeBooks', 'https://www.abebooks.com/servlet/SearchResults?kn=' + k], ['Library', 'https://search.worldcat.org/search?q=' + k]]; };
+async function bookCatalog(q) {
+  const out = [], seen = new Set(), note = $('bkcatnote'), grid = $('bkcat');
+  note.innerHTML = '<span class="spin"></span> Searching the world\'s book catalogs…'; grid.innerHTML = '';
+  const add = b => { const k = (b.title + '|' + (b.author || '')).toLowerCase(); if (!b.title || seen.has(k)) return; seen.add(k); out.push(b); };
+  const tryJ = async u => { try { const c = new AbortController(); const t = setTimeout(() => c.abort(), 9000); const r = await fetch(u, { signal: c.signal }); clearTimeout(t); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+  const isIsbn = /^[0-9Xx-]{10,17}$/.test(q.replace(/\s/g, ''));
+  const [ol, gb] = await Promise.all([
+    tryJ('https://openlibrary.org/search.json?limit=12&fields=key,title,author_name,first_publish_year,isbn,cover_i,edition_count,number_of_pages_median,publisher&' + (isIsbn ? 'isbn=' : 'q=') + encodeURIComponent(q)),
+    tryJ('https://www.googleapis.com/books/v1/volumes?maxResults=12&printType=books&q=' + encodeURIComponent(isIsbn ? 'isbn:' + q.replace(/[\s-]/g, '') : q))]);
+  (ol && ol.docs || []).forEach(d => add({ title: d.title, author: (d.author_name || []).slice(0, 2).join(', '), year: d.first_publish_year, eds: d.edition_count, pages: d.number_of_pages_median,
+    isbn: (d.isbn || []).find(x => x.length === 13) || (d.isbn || [])[0] || '', cover: d.cover_i ? 'https://covers.openlibrary.org/b/id/' + d.cover_i + '-M.jpg' : '', page: d.key ? 'https://openlibrary.org' + d.key : '', src: 'Open Library' }));
+  (gb && gb.items || []).forEach(it => { const v = it.volumeInfo || {}; const ids = v.industryIdentifiers || []; const i13 = (ids.find(x => x.type === 'ISBN_13') || ids.find(x => x.type === 'ISBN_10') || {}).identifier || '';
+    const sale = it.saleInfo && it.saleInfo.listPrice ? it.saleInfo.listPrice.amount : null;
+    add({ title: v.title + (v.subtitle ? ': ' + v.subtitle : ''), author: (v.authors || []).slice(0, 2).join(', '), year: (v.publishedDate || '').slice(0, 4), pages: v.pageCount, isbn: i13,
+      cover: ((v.imageLinks || {}).thumbnail || '').replace(/^http:/, 'https:'), page: (v.infoLink || '').replace(/^http:/, 'https:'), src: 'Google Books', price: sale, cat: (v.categories || []).join(', ') }); });
+  if (!ol && !gb) { note.textContent = 'The book catalogs could not be reached from this view, so the answer below searches the web live instead.'; return; }
+  note.textContent = out.length ? out.length + ' found in Open Library and Google Books. Tap one for live prices and resale value.' : 'No book matched in the catalogs. The answer below searches the web live.';
+  grid.innerHTML = out.slice(0, 16).map((b, n) => `<div class="bkcard">${b.cover && /^https:\/\//.test(b.cover) ? `<img src="${esc(b.cover)}" alt="" loading="lazy">` : '<img alt="">'}<div class="bkm"><b>${esc(b.title).slice(0, 140)}</b>${esc(b.author || 'Author unknown')}${b.year ? ' · ' + esc(String(b.year)) : ''}${b.eds ? ' · ' + b.eds + ' editions' : ''}${b.pages ? ' · ' + b.pages + ' pages' : ''}${b.isbn ? '<br>ISBN ' + esc(b.isbn) : ''}${b.price ? '<br>List $' + esc(String(b.price)) : ''}
+    <div class="bkl">${b.page && /^https:\/\//.test(b.page) ? `<a href="${esc(b.page)}" target="_blank" rel="noopener">${esc(b.src)}</a>` : ''}${bkLinks(b.isbn, b.title + ' ' + (b.author || '')).map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join('')}</div>
+    <button type="button" data-bk="${n}">Prices and resale value</button></div></div>`).join('');
+  grid.__books = out;
+}
+$('bkcat').addEventListener('click', e => { const b = e.target.closest('button[data-bk]'); if (!b) return; const x = ($('bkcat').__books || [])[+b.dataset.bk]; if (!x) return;
+  inAsk(`Prices and resale value for the book "${x.title}"${x.author ? ' by ' + x.author : ''}${x.isbn ? ', ISBN ' + x.isbn : ''}. Search live: new and used prices now on Amazon, eBay (recent SOLD prices), AbeBooks, ThriftBooks and buyback sites, which editions are worth more, and whether it is worth buying to resell after fees. Show a price comparison table.`, $('booksec')); });
+$('bkqgo').addEventListener('click', () => { const x = $('bkq').value.trim(); if (!x) return; bookCatalog(x.slice(0, 200)); goAsk(`Look up "${x.slice(0, 300)}" as a book or a list of books: what it is, release date, format and edition, current new and used prices on the main sites, how well it sells, and whether it is worth buying to read, to resell, or as a model for a book of my own. If the catalog shows several matches, cover the most likely one first and name the others.` + LIVE); });
 $('bkq').addEventListener('keydown', e => { if (e.key === 'Enter') $('bkqgo').click(); });
 $('bkrgo').addEventListener('click', () => { const x = $('bkr').value.trim(); if (x) goAsk(`Can I resell this book for a profit? "${x.slice(0, 800)}". Search live: what this exact edition and condition has recently SOLD for (not just listed) on Amazon, eBay, AbeBooks and the buyback sites, the best place to sell it, every fee and shipping cost, the profit after all of it, and how fast it tends to sell. If it is not worth it, say so plainly.`); });
 const money0 = n => '$' + (Math.round(n * 100) / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1886,7 +1979,7 @@ $('bcopy').addEventListener('click', () => {
   if (!current) return;
   navigator.clipboard.writeText(current).then(() => { $('bstat').textContent = 'Copied. Paste it into a file named index.html, or into any site builder that takes HTML.'; }, () => { $('bstat').textContent = 'Copy was blocked here. Use Save file, or select and copy from a computer.'; });
 });
-$('bwhere').addEventListener('click', () => { location.hash = '#ask'; ask(`Where and how can I sell a "${kindNow()[1]}" fast, this week? Name the best places to find buyers (marketplaces, local businesses, social), what to charge, how to pitch it, and a short message I can send to my first 10 prospects.`); });
+$('bwhere').addEventListener('click', () => { inAsk(`Where and how can I sell a "${kindNow()[1]}" fast, this week? Name the best places to find buyers (marketplaces, local businesses, social), what to charge, how to pitch it, and a short message I can send to my first 10 prospects.`); });
 drawDesigns();
 (async () => {
   try {
