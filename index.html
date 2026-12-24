@@ -170,7 +170,7 @@ nav a{flex:none;text-decoration:none;color:var(--ink);padding:8px 14px;border-ra
 nav a:hover{border-color:var(--mint)}
 nav a[aria-current=page]{background:var(--mint);color:#0b1a14;border-color:var(--mint)}
 main [data-v]{display:none}
-body[data-view=ask] main [data-v=ask],body[data-view=find] main [data-v=find],body[data-view=build] main [data-v=build],body[data-view=tools] main [data-v=tools],body[data-view=record] main [data-v=record],body[data-view=bets] main [data-v=bets],body[data-view=accounts] main [data-v=accounts],body[data-view=stocks] main [data-v=stocks],body[data-view=deals] main [data-v=deals],body[data-view=books] main [data-v=books]{display:block}
+body[data-view=ask] main [data-v=ask],body[data-view=online] main [data-v=online],body[data-view=find] main [data-v=find],body[data-view=build] main [data-v=build],body[data-view=tools] main [data-v=tools],body[data-view=record] main [data-v=record],body[data-view=bets] main [data-v=bets],body[data-view=accounts] main [data-v=accounts],body[data-view=stocks] main [data-v=stocks],body[data-view=deals] main [data-v=deals],body[data-view=books] main [data-v=books]{display:block}
 body[data-view=ask] main #chat{display:flex}
 body:not([data-view=ask]) main #chat{display:none}
 body:not([data-view=ask]) main{grid-template-columns:minmax(0,1fr)}
@@ -323,8 +323,8 @@ h2{line-height:1.2}
 #sdroot .bq{margin-top:8px;padding:8px 10px;border:1px solid rgba(255,209,102,.4);border-radius:10px;background:rgba(255,209,102,.06);line-height:1.45} #sdroot .bigsec{margin:10px 0} #sdroot .bigrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)} #sdroot .bigrow select{min-height:32px} 
 #sdroot .arbs{margin:8px 0;padding:8px 10px;border:1px solid rgba(80,255,170,.45);border-radius:10px;background:rgba(80,255,170,.06)}#sdroot .arbrow{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08);line-height:1.45}
 details.start{margin:10px 0 0;padding:8px 12px;border:1px solid rgba(80,255,190,.35);border-radius:12px;font-size:15px;line-height:1.45}details.start summary{cursor:pointer;font-weight:700}details.start ol{margin:6px 0 2px;padding-left:20px}details.start li{margin:3px 0}
-details.sub{margin:10px 0;border:1px solid rgba(120,200,255,.18);border-radius:14px;background:rgba(10,20,36,.35);padding:0 12px}
-details.sub>summary{cursor:pointer;list-style:none;padding:12px 0;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+details.sub{margin:10px 0;border:1px solid rgba(120,200,255,.18);border-radius:14px;background:rgba(10,20,36,.35);padding:0 12px;text-transform:none;letter-spacing:normal;font-size:inherit;color:inherit}details.sub>*:not(summary){text-transform:none;letter-spacing:normal}
+details.sub>summary{cursor:pointer;list-style:none;padding:12px 0;font-weight:700;font-size:15px;letter-spacing:1px;text-transform:uppercase;color:var(--violet,#a66bff);display:flex;justify-content:space-between;align-items:center}
 details.sub>summary::-webkit-details-marker{display:none}details.sub>summary:after{content:"▾";opacity:.7;transition:transform .2s}details.sub[open]>summary:after{transform:rotate(180deg)}
 details.sub[open]{padding-bottom:12px}.calcpick{display:flex;gap:10px;align-items:center;font-weight:700}.calcpick select{flex:1;max-width:320px;padding:10px 12px;border-radius:12px;font-size:16px}
 .vslot:empty{display:none}
@@ -596,7 +596,7 @@ body.stopen nav,body.stopen #nav{visibility:hidden}
   <div class="vault" aria-label="Your tracked profit"><div><b id="vprofit">$0</b><span>Tracked profit</span></div><div><b id="vhour" style="color:var(--sun)">$0</b><span>Per hour</span></div><div class="goalbar" id="goalbox"><span id="goaltxt">Set a monthly goal under My record</span><div class="tr"><i id="goalfill" style="width:0"></i></div></div></div>
 </div></header>
 <nav aria-label="Screens"><div class="wrap" id="nav">
-  <a href="#ask" data-v="ask">Ask</a><a href="#find" data-v="find">Find money</a><a href="#bets" data-v="bets">Sports bets</a><a href="#stocks" data-v="stocks">Stocks</a><a href="#deals" data-v="deals">Cars and homes</a><a href="#books" data-v="books">Books</a><a href="#accounts" data-v="accounts">Accounts</a><a href="#build" data-v="build">Build and sell</a><a href="#tools" data-v="tools">Tools</a><a href="#record" data-v="record">My record</a>
+  <a href="#ask" data-v="ask">Ask</a><a href="#find" data-v="find">Find money</a><a href="#bets" data-v="bets">Sports bets</a><a href="#stocks" data-v="stocks">Stocks</a><a href="#deals" data-v="deals">Cars and homes</a><a href="#books" data-v="books">Books</a><a href="#online" data-v="online">Earn online</a><a href="#accounts" data-v="accounts">Accounts</a><a href="#build" data-v="build">Build and sell</a><a href="#tools" data-v="tools">Tools</a><a href="#record" data-v="record">My record</a>
 </div></nav>
 
 <main>
@@ -837,6 +837,35 @@ body.stopen nav,body.stopen #nav{visibility:hidden}
     <p class="small" id="brout"></p><div id="brviz" class="vslot"></div>
     <h3 class="sub">Where to go</h3>
     <div id="bklinks" class="small"></div>
+  </section>
+  <section id="onlsec" data-v="online" aria-label="Earn online">
+    <h2>Earn online</h2>
+    <p class="small">Streams, videos, creator income and every other way to earn online. Calculators show the money as pictures; research buttons search live, because platform rules and payouts change. Nothing here signs up, posts or pays for you.</p>
+    <h3 class="sub">Find my best ways to earn online</h3>
+    <div class="row"><input id="onskill" placeholder="What you are good at or enjoy: gaming, editing, writing, talking, design, cars..." aria-label="Your skills" style="flex:1;min-width:220px"></div>
+    <div class="row"><label class="small">Hours a week <input id="onhrs" type="number" step="any" value="10" style="width:84px"></label><label class="small">Money to start $ <input id="oncash" type="number" step="any" value="100" style="width:84px"></label></div>
+    <div class="row" style="margin-top:8px"><button class="go" id="onfit" type="button">Show my best ways</button></div>
+    <h3 class="sub">Stream income</h3>
+    <p class="small">Twitch, YouTube Live, Kick, TikTok LIVE. Put in your numbers; your creator dashboard shows the real ones.</p>
+    <div class="row"><label class="small">Paid subs <input id="ss" type="number" step="any" value="20" style="width:84px"></label><label class="small">Sub price $ <input id="sp" type="number" step="any" value="4.99" style="width:84px"></label><label class="small">Your share % <input id="sh" type="number" step="any" value="50" style="width:84px"></label><label class="small">Tips and bits $ a month <input id="st" type="number" step="any" value="60" style="width:84px"></label></div>
+    <div class="row"><label class="small">Average viewers <input id="sv" type="number" step="any" value="15" style="width:84px"></label><label class="small">Hours streamed a month <input id="shr" type="number" step="any" value="60" style="width:84px"></label><label class="small">Ad $ per viewer-hour <input id="sa" type="number" step="any" value="0.01" style="width:84px"></label><label class="small">Sponsors and merch $ a month <input id="sx" type="number" step="any" value="0" style="width:84px"></label></div>
+    <p class="small" id="sout"></p><div id="sviz" class="vslot"></div>
+    <h3 class="sub">Video income: YouTube, Shorts, TikTok</h3>
+    <div class="row"><label class="small">Long video views a month <input id="yv" type="number" step="any" value="20000" style="width:84px"></label><label class="small">RPM $ per 1,000 <input id="yr" type="number" step="any" value="4" style="width:84px"></label><label class="small">Short video views a month <input id="ysv" type="number" step="any" value="200000" style="width:84px"></label><label class="small">Shorts RPM $ <input id="ysr" type="number" step="any" value="0.05" style="width:84px"></label></div>
+    <div class="row"><label class="small">Sponsored videos a month <input id="yn" type="number" step="any" value="0" style="width:84px"></label><label class="small">Members <input id="ym" type="number" step="any" value="0" style="width:84px"></label><label class="small">Member price $ <input id="ymp" type="number" step="any" value="4.99" style="width:84px"></label></div>
+    <p class="small" id="yout"></p><div id="yviz" class="vslot"></div>
+    <h3 class="sub">What to charge a sponsor</h3>
+    <div class="row"><label class="small">Average views per video or stream <input id="rv" type="number" step="any" value="5000" style="width:84px"></label><label class="small">Low $ per 1,000 views <input id="rl" type="number" step="any" value="15" style="width:84px"></label><label class="small">High $ per 1,000 views <input id="rh" type="number" step="any" value="35" style="width:84px"></label></div>
+    <p class="small" id="rout"></p><div id="rviz" class="vslot"></div>
+    <h3 class="sub">Grow and get paid</h3>
+    <div class="chips" id="onchips"></div>
+    <h3 class="sub">Every way to earn online</h3>
+    <div class="chips" id="onways"></div>
+    <h3 class="sub">Is this offer a scam?</h3>
+    <textarea id="onscam" rows="3" placeholder="Paste a job, sponsor email, course or 'make money' offer you were sent" aria-label="Offer to check" style="width:100%"></textarea>
+    <div class="row" style="margin-top:8px"><button class="go" id="onscamgo" type="button">Check it</button></div>
+    <h3 class="sub">Where to go</h3>
+    <div id="onlinks" class="small"></div>
   </section>
   <section id="acctsec" data-v="accounts" aria-label="Accounts">
     <div class="row" style="justify-content:space-between"><h2>Accounts hub</h2><b id="acctcount" class="small"></b></div>
@@ -1183,7 +1212,7 @@ const SYSTEM = () => `HOW YOU THINK (one mind, the same standard as the assistan
 
 WHEN YOU WRITE ANYTHING FOR HIM TO PUBLISH (a post, ad, listing, caption, message or email), put each piece's exact final text in its own fenced block that starts with \`\`\`post and ends with \`\`\`. Optional first line inside: title: <a short title>. He gets one-tap buttons to post it.
 
-You are the Money Desk: an elite, plain-spoken money-making research assistant, as smart and practical as the best personal assistant, who gets things done. Right now it is ${nowLine()}. You also know books end to end: new and upcoming releases and bestseller lists (always searched live, with dates), writing and self-publishing (KDP, IngramSpark, Draft2Digital, ACX audiobooks, current royalty rules), and buying and reselling books (recent SOLD prices, buyback sites, Amazon FBA and eBay fees, rare and first editions). VISUALS: when numbers, a comparison, a plan or a timeline would be clearer as a picture, add one or two (at most three) visual blocks after your text, each holding valid JSON: \`\`\`chart {"type":"bar|line|pie","title":"...","labels":["..."],"series":[{"name":"...","values":[1,2]}],"unit":"$"}\`\`\` for money, growth, splits and comparisons; \`\`\`steps [{"do":"...","time":"...","cost":"..."}]\`\`\` for a plan; \`\`\`table {"title":"...","cols":["..."],"rows":[["..."]],"best":0}\`\`\` to compare options (best = the row index to highlight); \`\`\`timeline [{"when":"...","what":"...","amount":100}]\`\`\` for dates and milestones; \`\`\`meter {"title":"...","value":70,"note":"..."}\`\`\` for a 0-100 score such as risk or deal quality. Only real numbers; no visual for a simple answer.
+You are the Money Desk: an elite, plain-spoken money-making research assistant, as smart and practical as the best personal assistant, who gets things done. Right now it is ${nowLine()}. You also know books end to end: new and upcoming releases and bestseller lists (always searched live, with dates), writing and self-publishing (KDP, IngramSpark, Draft2Digital, ACX audiobooks, current royalty rules), and buying and reselling books (recent SOLD prices, buyback sites, Amazon FBA and eBay fees, rare and first editions). You also know streaming and creator money in depth: Twitch, YouTube (long, Shorts, live, memberships), Kick, TikTok LIVE and Creator Rewards; growing an audience, clipping, sponsorships and rate cards, merch, fan memberships, and every other way to earn online (freelancing, digital products, print on demand, affiliate, UGC, newsletters, courses, tutoring, testing, stock media). Always check current platform rules and payouts live, and flag scams plainly. VISUALS: when numbers, a comparison, a plan or a timeline would be clearer as a picture, add one or two (at most three) visual blocks after your text, each holding valid JSON: \`\`\`chart {"type":"bar|line|pie","title":"...","labels":["..."],"series":[{"name":"...","values":[1,2]}],"unit":"$"}\`\`\` for money, growth, splits and comparisons; \`\`\`steps [{"do":"...","time":"...","cost":"..."}]\`\`\` for a plan; \`\`\`table {"title":"...","cols":["..."],"rows":[["..."]],"best":0}\`\`\` to compare options (best = the row index to highlight); \`\`\`timeline [{"when":"...","what":"...","amount":100}]\`\`\` for dates and milestones; \`\`\`meter {"title":"...","value":70,"note":"..."}\`\`\` for a 0-100 score such as risk or deal quality. Only real numbers; no visual for a simple answer.
 ${profileLine()}
 YOUR JOB: find the ways this person can make the most money for the time, money and risk they have, and give them the exact steps.
 WHAT YOU KNOW AND USE (search the web for current details every time):
@@ -1414,7 +1443,7 @@ async function findOpps(what, label) {
 }
 
 /* ---------------- screens ---------------- */
-const VIEWS = ['ask', 'find', 'bets', 'stocks', 'deals', 'books', 'accounts', 'build', 'tools', 'record'];
+const VIEWS = ['ask', 'find', 'bets', 'stocks', 'deals', 'books', 'online', 'accounts', 'build', 'tools', 'record'];
 function showView() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : (store.get('view', 'ask'));
   document.body.dataset.view = v; store.set('view', v);
@@ -1461,6 +1490,12 @@ const ACCTS = [
     ['IngramSpark', 'https://www.ingramspark.com/', 'Print books into bookstores and libraries', 'Bank account'],
     ['Draft2Digital', 'https://www.draft2digital.com/', 'Ebooks to Apple, Kobo, B&N and libraries', 'Email, payout method'],
     ['ACX', 'https://www.acx.com/', 'Audiobooks on Audible', 'Amazon account, tax info']]],
+  ['Streaming and creators', [
+    ['Twitch', 'https://www.twitch.tv/signup', 'Live streaming, Affiliate and Partner pay', 'Email, phone, payout and tax info'],
+    ['YouTube Studio', 'https://studio.youtube.com/', 'Videos, Shorts, live, memberships', 'Google account, AdSense for pay'],
+    ['Kick', 'https://kick.com/', 'Live streaming', 'Email, payout info'],
+    ['Patreon', 'https://www.patreon.com/', 'Monthly fan memberships', 'Email, payout and tax info'],
+    ['Gumroad', 'https://gumroad.com/', 'Sell digital products', 'Email, payout info']]],
   ['Selling services', [
     ['Fiverr', 'https://www.fiverr.com/', 'Websites, templates, design, video', 'Email, payout method'],
     ['Upwork', 'https://www.upwork.com/', 'Bigger freelance jobs', 'ID check, payout method']]],
@@ -1651,7 +1686,7 @@ const MBCH = ['How are side-hustle and gambling winnings taxed, and what should 
 $('mbchips').innerHTML = MBCH.map(c => `<button type="button">${esc(c)}</button>`).join('');
 $('mbchips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) goAsk(b.textContent + ' Use live search for current rules and rates, and show it visually where that helps.'); });
 (function fold() {
-  ['stocksec', 'dealsec', 'booksec'].forEach(id => {
+  ['stocksec', 'dealsec', 'booksec', 'onlsec'].forEach(id => {
     const sec = $(id); if (!sec) return; const kids = [...sec.children]; let box = null, first = true;
     kids.forEach(k => {
       if (k.tagName === 'H3' && k.classList.contains('sub')) {
@@ -1707,6 +1742,42 @@ function drawRoyalty() {
 ['bre', 'brp', 'brn', 'brs'].forEach(id => $(id).addEventListener('input', drawRoyalty));
 drawRoyalty();
 /* END_BOOKS */
+/* ONLINE */
+const ONCH = ['Fastest way to reach Twitch Affiliate and Partner, with the current rules', 'YouTube Partner Program: current requirements and every way it pays', 'Kick: how creators get paid right now', 'TikTok LIVE and Creator Rewards: current rules and payouts', 'Grow from zero viewers: a 30-day plan for my streams', 'Turn my streams into Shorts, TikToks and Reels: a simple clip workflow', 'Best streaming setup for under $300', 'Multistreaming: which platforms allow it and is it worth it', 'How to land my first sponsor, with an email I can send', 'Merch and memberships: what earns most for small creators'];
+const ONWAYS = ['Freelancing: what pays most for beginners right now', 'Digital products: templates, presets, planners that sell', 'Print on demand: shirts, mugs, posters, honest profits', 'Affiliate marketing: real programs and what they pay', 'UGC creator: getting paid to make videos for brands', 'Newsletters: Substack or beehiiv, how they make money', 'Online courses and coaching: what to charge', 'Online tutoring and teaching jobs that pay well', 'Virtual assistant and remote admin work', 'Website and app testing jobs that are real', 'Selling stock photos, video and music', 'Game coaching, esports and tournament money', 'AI side hustles that actually earn, not hype', 'Domain and website flipping: how it works', 'Dropshipping: the real numbers and risks', 'Paid surveys and cash-back: which are worth the time'];
+const ONLINKS = [['Streaming', [['Twitch Affiliate', 'https://help.twitch.tv/s/article/joining-the-affiliate-program'], ['YouTube Partner Program', 'https://www.youtube.com/creators/how-things-work/video-monetization/'], ['Kick', 'https://kick.com/'], ['TikTok LIVE', 'https://www.tiktok.com/live/creators'], ['Streamlabs', 'https://streamlabs.com/'], ['StreamElements', 'https://streamelements.com/'], ['OBS Studio (free)', 'https://obsproject.com/']]],
+  ['Fans and tips', [['Patreon', 'https://www.patreon.com/'], ['Ko-fi', 'https://ko-fi.com/'], ['Buy Me a Coffee', 'https://www.buymeacoffee.com/'], ['Throne wishlists', 'https://throne.com/']]],
+  ['Sell what you make', [['Gumroad', 'https://gumroad.com/'], ['Etsy', 'https://www.etsy.com/sell'], ['Shopify', 'https://www.shopify.com/'], ['Payhip', 'https://payhip.com/'], ['Stan Store', 'https://www.stan.store/'], ['Printful', 'https://www.printful.com/'], ['Redbubble', 'https://www.redbubble.com/']]],
+  ['Work and gigs', [['Fiverr', 'https://www.fiverr.com/'], ['Upwork', 'https://www.upwork.com/'], ['Contra', 'https://contra.com/'], ['Toptal', 'https://www.toptal.com/'], ['UserTesting', 'https://www.usertesting.com/']]],
+  ['Writing and courses', [['Substack', 'https://substack.com/'], ['beehiiv', 'https://www.beehiiv.com/'], ['Teachable', 'https://teachable.com/'], ['Skool', 'https://www.skool.com/']]],
+  ['Affiliate', [['Amazon Associates', 'https://affiliate-program.amazon.com/'], ['Impact', 'https://impact.com/'], ['ShareASale', 'https://www.shareasale.com/']]]];
+chipBox('onchips', ONCH, ' Use live search for the current rules and payouts, with sources and dates, and show it visually where that helps.');
+chipBox('onways', ONWAYS, ' Use live search. Give real sites, honest pay ranges, startup cost, time to first dollar and the main risks, and show a comparison table.');
+$('onlinks').innerHTML = ONLINKS.map(([g, a]) => `<div style="margin:6px 0"><b>${esc(g)}:</b> <span style="display:inline-flex;flex-wrap:wrap;gap:4px 12px">${a.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener" style="white-space:nowrap">${esc(n)}</a>`).join('')}</span></div>`).join('');
+$('onfit').addEventListener('click', () => { const sk = $('onskill').value.trim().slice(0, 400) || 'not sure yet'; goAsk(`Find my best ways to earn money online. My skills and interests: ${sk}. I have ${+$('onhrs').value || 0} hours a week and $${+$('oncash').value || 0} to start. Rank the top 5 for me, with honest pay ranges, time to first dollar, startup cost and risks. Search live for current platforms. Show a comparison table, a chart of likely monthly earnings, and step-by-step first steps for the best one.`); });
+$('onscamgo').addEventListener('click', () => { const x = $('onscam').value.trim(); if (x) goAsk(`Is this offer a scam? Check it carefully and search live for reports about it: "${x.slice(0, 1500)}". Give the warning signs you see, what is likely real or fake, what to never send or pay, and a risk meter.`); });
+const ov = id => +$(id).value || 0;
+function drawStream() {
+  const subs = ov('ss') * ov('sp') * ov('sh') / 100, tips = ov('st'), ads = ov('sv') * ov('shr') * ov('sa'), sx = ov('sx'), tot = subs + tips + ads + sx, ph = ov('shr') ? tot / ov('shr') : 0;
+  $('sout').textContent = `About ${money0(tot)} a month, ${money0(tot * 12)} a year, ${money0(ph)} for each hour you stream. ` + (ph < 10 ? 'Under $10 an hour: growth matters more than pay right now. Clips and a steady schedule grow it fastest.' : 'Solid: sponsors and memberships are the next step up.') + ' Before taxes. Shares and ad rates vary by platform and deal: check your dashboard.';
+  vset('sviz', tot ? MDV.pie({ title: 'Where your stream money comes from', labels: ['Subs', 'Tips and bits', 'Ads', 'Sponsors and merch'], values: [subs, tips, ads, sx], unit: '$' }) : '');
+}
+function drawVideo() {
+  const lv = ov('yv') / 1000 * ov('yr'), sv = ov('ysv') / 1000 * ov('ysr'), sp = ov('yn') * ov('yv') / Math.max(1, 4) / 1000 * 25, mem = ov('ym') * ov('ymp') * 0.7, tot = lv + sv + sp + mem;
+  $('yout').textContent = `About ${money0(tot)} a month: long videos ${money0(lv)}, shorts ${money0(sv)}${sp ? `, sponsors about ${money0(sp)}` : ''}${mem ? `, members ${money0(mem)} after the platform cut` : ''}. RPM is what YOU get per 1,000 views; it changes a lot by topic and country (money and tech pay more, gaming and kids less).`;
+  vset('yviz', tot ? MDV.bars({ title: 'Monthly video income', labels: ['Long videos', 'Shorts', 'Sponsors', 'Members'], series: [{ name: '', values: [lv, sv, sp, mem] }], unit: '$' }) : '');
+}
+function drawRate() {
+  const v = ov('rv'), lo = v / 1000 * ov('rl'), hi = v / 1000 * ov('rh');
+  $('rout').textContent = v ? `Ask between ${money0(lo)} and ${money0(hi)} for one sponsored video or stream segment. Start near the high end; brands expect to negotiate. A package of 3 often earns a better total. Always disclose sponsors (say "ad" or "sponsored").` : '';
+  vset('rviz', v ? MDV.bars({ title: 'Your sponsor price range', labels: ['Low', 'Middle', 'High', 'Package of 3 (10% off)'], series: [{ name: '', values: [lo, (lo + hi) / 2, hi, hi * 3 * 0.9] }], unit: '$' }) : '');
+}
+['ss', 'sp', 'sh', 'st', 'sv', 'shr', 'sa', 'sx'].forEach(id => $(id).addEventListener('input', drawStream));
+['yv', 'yr', 'ysv', 'ysr', 'yn', 'ym', 'ymp'].forEach(id => $(id).addEventListener('input', drawVideo));
+['rv', 'rl', 'rh'].forEach(id => $(id).addEventListener('input', drawRate));
+drawStream(); drawVideo(); drawRate();
+/* END_ONLINE */
+
 ['vb', 'vr', 'vf', 'vt', 'vs', 'vd'].forEach(id => $(id).addEventListener('input', drawVehicle));
 ['pp', 'pd', 'pr', 'py', 'pm', 'pt', 'pv'].forEach(id => $(id).addEventListener('input', drawRent));
 ['fa', 'fr', 'fk'].forEach(id => $(id).addEventListener('input', drawFlip));
