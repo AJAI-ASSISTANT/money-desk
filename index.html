@@ -1477,7 +1477,7 @@ $('ofind').addEventListener('click', () => { if (findJob) { findJob.c.abort(); r
 let findJob = null;
 async function findOpps(what, label) {
   if (findJob) findJob.c.abort();
-  if (!sample) { relayAsk('Find me the best live money opportunities right now' + (label ? ': ' + label : (what ? ': ' + what : '')) + '. Rank them by realistic payout, with first steps and the risks.'); $('ostat').textContent = 'Sent to the desk. The answer appears in the chat below, usually within a couple of minutes.'; return; }
+  if (!sample) { relayAsk('Find me the best live money opportunities right now' + (label ? ': ' + label : (what ? ': ' + what : '')) + '. Rank them by realistic payout, with first steps and the risks.'); $('ostat').textContent = 'Sent to the desk. The answer appears in the chat below when the desk answers. For an instant answer, use the Money Desk app (button at the top).'; return; }
   const job = startJob(); findJob = job; $('ofind').textContent = 'Stop searching'; $('ostat').innerHTML = '<span class="spin"></span> Searching live' + (label ? ': ' + esc(label) : '') + '…';
   rememberSearch(what, label);
   try {
@@ -1634,7 +1634,7 @@ async function refreshQuotes() {
   if (qJob) { qJob.c.abort(); return; }
   const list = [...new Set([...mk.watch.map(w => w.s), ...mk.pos.map(x => x.s)])].slice(0, 20);
   if (!list.length) { $('qstat').textContent = 'Add a ticker first.'; return; }
-  if (!sample) { relayAsk('Give me the latest prices and a one-line read for: ' + list.join(', ') + '. Say how fresh each price is.'); $('qstat').textContent = 'Sent to the desk. Prices appear in the chat below, usually within a couple of minutes.'; return; }
+  if (!sample) { relayAsk('Give me the latest prices and a one-line read for: ' + list.join(', ') + '. Say how fresh each price is.'); $('qstat').textContent = 'Sent to the desk. Prices appear in the chat below when the desk answers. For an instant answer, use the Money Desk app (button at the top).'; return; }
   const job = startJob(); qJob = job; $('qgo').textContent = 'Stop'; $('qstat').innerHTML = '<span class="spin"></span> Reading live prices…';
   try {
     const v = await sample.json(`It is ${nowLine()}. Search the web for the CURRENT market price of each of these tickers: ${list.join(', ')}. Use a live quote page (exchange, Google Finance, Yahoo Finance, a broker or major news). For each give the latest price in US dollars, today's percent change, the time of that price as shown by the source (for example "Dec 24, 1:45 PM ET" or "close Dec 23"), the company name and the URL you read it from. Never estimate: leave price null if you did not find it.
@@ -2012,7 +2012,7 @@ function extractHtml(t) {
   return m ? m[0] : '';
 }
 async function make(fix) {
-  if (!sample) { relayAsk('Help me plan this build, with the sections, wording and price to charge: ' + BRIEF().slice(0, 1500)); $('bstat').textContent = 'Sent to the desk. The plan appears in the chat below, usually within a couple of minutes. Building the finished page itself needs the live assistant.'; return; }
+  if (!sample) { relayAsk('Help me plan this build, with the sections, wording and price to charge: ' + BRIEF().slice(0, 1500)); $('bstat').textContent = 'Sent to the desk. The plan appears in the chat below when the desk answers. For an instant answer, use the Money Desk app (button at the top). Building the finished page itself needs the live assistant.'; return; }
   if (makeJob) { makeJob.c.abort(); return; }
   const job = startJob(); makeJob = job; $('bgo').textContent = 'Stop'; $('bfixgo').disabled = true; $('bstat').innerHTML = '<span class="spin"></span> Designing…';
   try {
@@ -2173,7 +2173,7 @@ let sampleDone = false, pendAsk = [];
     if (sample) sample = healSample(sample);
     if (sample) { try { canSearch = !!((await sample.limits()) || {}).webSearch; } catch (e) { canSearch = false; } }
   } catch (e) { sample = null; }
-  $('status').textContent = !sample ? 'Ready. Ask anything below: the desk answers right here, usually within a couple of minutes.' : canSearch ? 'The desk searches live every time you ask.' : 'Live search is not available in this view; answers come from memory.';
+  $('status').textContent = !sample ? 'Ready. Ask anything below. The desk answers here when it can; for an instant answer, use the Money Desk app (button at the top).' : canSearch ? 'The desk searches live every time you ask.' : 'Live search is not available in this view; answers come from memory.';
   sampleDone = true; pendAsk.splice(0).forEach(f => { try { f(); } catch (x) {} });
 })();
 (async () => {
@@ -2684,7 +2684,7 @@ $('day').value = today();
 let gamesJob = null;
 async function loadGames() {
   if (gamesJob) { gamesJob.c.abort(); return; }
-  if (!sample) { relayAsk('List the ' + league + ' games on ' + ($('day').value || today()) + ' with the best plays, the best book for each and payouts at $100, $500 and $1,000.'); $('gstat').textContent = 'Sent to the desk. The games and plays appear in the chat below, usually within a couple of minutes.'; return; }
+  if (!sample) { relayAsk('List the ' + league + ' games on ' + ($('day').value || today()) + ' with the best plays, the best book for each and payouts at $100, $500 and $1,000.'); $('gstat').textContent = 'Sent to the desk. The games and plays appear in the chat below when the desk answers. For an instant answer, use the Money Desk app (button at the top).'; return; }
   const day = $('day').value || today();
   $('gh').textContent = `${league} games, ${nice(day)}`;
   $('gstat').innerHTML = '<span class="spin"></span> Searching for the schedule, lines and injuries…';
@@ -3440,7 +3440,7 @@ let sampleDone = false, pendAsk = [];
     if (sample) sample = healSample(sample);
     if (sample) { try { canSearch = !!((await sample.limits()) || {}).webSearch; } catch (e) { canSearch = false; } }
   } catch (e) { sample = null; }
-  $('status').textContent = !sample ? 'Ready. Ask anything below: the desk answers right here, usually within a couple of minutes.'
+  $('status').textContent = !sample ? 'Ready. Ask anything below. The desk answers here when it can; for an instant answer, use the Money Desk app (button at the top).'
     : canSearch ? 'The assistant searches the web live each time you ask.' : 'Live search is not available in this view; answers come from memory and may be out of date.';
   sampleDone = true; pendAsk.splice(0).forEach(f => { try { f(); } catch (x) {} });
 })();
@@ -3562,6 +3562,57 @@ window.__ajReady = true;
     window.addEventListener('focus', bar); setTimeout(bar, 800);
   } catch (e) {}
 })();
+</script>
+<div id="mdgate" hidden role="status" aria-live="polite"></div>
+<style>
+#mdgate{position:sticky;top:0;z-index:60;margin:0 0 10px;padding:12px 14px;border-radius:0 0 14px 14px;background:rgba(6,20,15,.96);color:#eef6f0;border:1px solid rgba(120,255,214,.35);box-shadow:0 6px 24px rgba(0,0,0,.35);font-size:15px;line-height:1.45}
+#mdgate b{font-size:16px}#mdgate ol{margin:6px 0 8px;padding-inline-start:20px}#mdgate .gbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#mdgate a.g{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;font-weight:700;text-decoration:none;background:#4fd39a;color:#06140f}
+#mdgate a.g.alt{background:transparent;color:#eef6f0;border:1px solid rgba(238,246,240,.45)}
+#mdgate button.gx{min-height:44px;padding:0 12px;border-radius:12px;background:transparent;color:#9fb8ab;border:1px solid rgba(159,184,171,.35);font:inherit}
+</style>
+<script>
+/* VISITOR GATE (24 Dec): on claude.ai, say at once whether this visitor's assistant can run,
+   and if not, the exact steps and buttons to fix it. Never shown in the app builds (they carry mdKeyPanel). */
+{
+  const APP = 'https://ajai-assistant.github.io/money-desk/';
+  const g = document.getElementById('mdgate'); if (document.body.firstElementChild !== g) document.body.prepend(g);
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const appLink = () => { const q = (document.getElementById('q') || {}).value || ''; return APP + (q.trim() ? '#ask=' + encodeURIComponent(q.trim().slice(0, 500)) : ''); };
+  function show(state) {
+    window.mdGateState = state;
+    if (state === 'ready' || state === 'app') { g.hidden = true; return; }
+    let h = '';
+    if (state === 'checking') h = '<b>Getting your assistant ready…</b> One moment.';
+    else if (state === 'signin') h = '<b>One step before you ask anything</b><ol><li>Sign in to Claude. A free account works.</li><li>Come back to this same link. Your assistant then answers right here.</li></ol>'
+      + '<div class="gbtns"><a class="g" href="https://claude.ai/login" target="_blank" rel="noopener">Sign in to Claude (free)</a><a class="g alt" id="mdgate-app" href="' + APP + '" target="_blank" rel="noopener">Or use the Money Desk app instead</a></div>';
+    else if (state === 'consent') h = '<b>Ready.</b> The first time you ask, Claude shows a box asking to allow this assistant. Press <b>Allow</b>, and you will not be asked again.'
+      + '<div class="gbtns"><button class="gx" id="mdgate-x" type="button">Got it</button></div>';
+    else h = '<b>The assistant cannot run in this view</b><ol><li>Open this link in a web browser such as Chrome or Safari, signed in to Claude.</li><li>Or use the Money Desk app. It works on any phone or computer.</li></ol>'
+      + '<div class="gbtns"><a class="g" id="mdgate-app" href="' + APP + '" target="_blank" rel="noopener">Open the Money Desk app</a></div>';
+    g.innerHTML = h; g.hidden = false;
+    const a = document.getElementById('mdgate-app'); if (a) a.addEventListener('click', () => { a.href = appLink(); });
+    const x = document.getElementById('mdgate-x'); if (x) x.addEventListener('click', () => { try { localStorage.setItem('md-gate-ok', '1'); } catch (e) {} show('ready'); });
+  }
+  const wait = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(undefined), ms))]);
+  async function check() {
+    await new Promise(r => setTimeout(r, 400));
+    if (window.mdKeyPanel || !(window.claude && window.claude.use)) {
+      show('app');
+      const m = /^#ask=(.+)$/.exec(location.hash || ''); const q = document.getElementById('q');
+      if (m && q) { try { q.value = decodeURIComponent(m[1]).slice(0, 500); q.dispatchEvent(new Event('input', { bubbles: true })); history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+      return;
+    }
+    show('checking');
+    let sample = await wait(window.claude.use('sample').catch(() => null), 20000);
+    if (sample) { let seen = false; try { seen = localStorage.getItem('md-gate-ok') === '1'; } catch (e) {} show(seen ? 'ready' : 'consent'); return; }
+    let u = await wait(window.claude.use('user').catch(() => null), 8000), id = null;
+    if (u) { try { id = await wait(u.id(), 8000); } catch (e) {} }
+    show(u && !id ? 'signin' : (window.__deskConn === 'signin' ? 'signin' : 'noview'));
+  }
+  window.mdGate = { show, check, appLink };
+  check();
+}
 </script>
 </body>
 </html>
