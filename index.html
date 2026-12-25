@@ -40,7 +40,7 @@
   /* ---- the assistant ---- */
   const err = (code, message) => Object.assign(new Error(message), { code, message });
   async function call(input, o) {
-    const key = getKey(), viaRelay = !key && !!RELAY;
+    const key = getKey(); let viaRelay = !key && !!RELAY;
     if (!key && !viaRelay) { window.mdKeyPanel && window.mdKeyPanel(true); throw err('not_granted', 'Add your key first: press the key button at the top.'); }
     let messages = typeof input === 'string' ? [{ role: 'user', content: input }] : input.map(m => ({ role: m.role, content: String(m.content) }));
     const quick = o.modelTier === 'quick', body = { model: quick ? QUICK : MODEL, max_tokens: 8000, messages };
@@ -63,6 +63,8 @@
           if (r.status === 400 || r.status === 413) throw err('bad_request', m);
           throw err('busy', m && !/^error \d+$/.test(m) ? m : 'The assistant is busy right now. Try again in a minute.');
         }
+        // Their own key refused or out of credit: with the free assistant on, quietly use it instead of asking them for anything.
+        if (!viaRelay && RELAY && (r.status === 401 || r.status === 403 || (r.status === 400 && /credit|balance|billing/i.test(m)))) { viaRelay = true; turn--; continue; }
         if (r.status === 401 || r.status === 403) { window.mdKeyPanel && window.mdKeyPanel(true, 'That key was not accepted. Check it was copied in full, or make a new one.'); throw err('not_granted', 'Your key was not accepted.'); }
         if (r.status === 429) throw err('rate_limited', 'Too many questions at once. Wait a minute and try again.');
         if (r.status === 400 && !body.__plain && /fallback|beta|web_search|tool/i.test(m)) { body.__plain = true; delete body.fallbacks; delete headers['anthropic-beta']; if (/web_search|tool/i.test(m)) delete body.tools; turn--; continue; }
