@@ -3584,14 +3584,15 @@ window.__ajReady = true;
     if (state === 'ready' || state === 'app') { g.hidden = true; return; }
     let h = '';
     if (state === 'checking') h = '<b>Getting your assistant ready…</b> One moment.';
-    else if (state === 'signin') h = '<b>One step before you ask anything</b><ol><li>Sign in to Claude. A free account works.</li><li>Come back to this same link. Your assistant then answers right here.</li></ol>'
-      + '<div class="gbtns"><a class="g" href="https://claude.ai/login" target="_blank" rel="noopener">Sign in to Claude (free)</a><a class="g alt" id="mdgate-app" href="' + APP + '" target="_blank" rel="noopener">Or use the Money Desk app instead</a></div>';
+    else if (state === 'signin') h = '<b>One step before you ask anything</b><ol><li>Sign in to Claude <b>in this same browser</b>. A free account works. Being signed in to the Claude phone app does not count here.</li><li>Come back to this same link. Your assistant then answers right here.</li></ol><p style="margin:4px 0">Fastest: use the Money Desk app instead. It works right now, with no Claude account.</p>'
+      + '<div class="gbtns"><a class="g" href="https://claude.ai/login" target="_blank" rel="noopener">Sign in to Claude (free)</a><a class="g alt" id="mdgate-app" href="' + APP + '" target="_blank" rel="noopener">Use the Money Desk app instead</a></div>';
     else if (state === 'consent') h = '<b>Ready.</b> The first time you ask, Claude shows a box asking to allow this assistant. Press <b>Allow</b>, and you will not be asked again.'
       + '<div class="gbtns"><button class="gx" id="mdgate-x" type="button">Got it</button></div>';
-    else h = '<b>The assistant cannot run in this view</b><ol><li>Open this link in a web browser such as Chrome or Safari, signed in to Claude.</li><li>Or use the Money Desk app. It works on any phone or computer.</li></ol>'
-      + '<div class="gbtns"><a class="g" id="mdgate-app" href="' + APP + '" target="_blank" rel="noopener">Open the Money Desk app</a></div>';
+    else h = '<b>The assistant cannot start here</b><p style="margin:4px 0">This usually happens when the link opened inside a text or social app, or inside the Claude phone app.</p><ol><li><b>Fastest:</b> press the green button to use the Money Desk app. It works on any phone or computer, with no Claude account.</li><li>Or copy this link and open it in Chrome or Safari, signed in to Claude there.</li></ol>'
+      + '<div class="gbtns"><a class="g" id="mdgate-app" href="' + APP + '" target="_blank" rel="noopener">Open the Money Desk app</a><button class="gx" id="mdgate-copy" type="button">Copy this link</button></div>';
     g.innerHTML = h; g.hidden = false;
     const a = document.getElementById('mdgate-app'); if (a) a.addEventListener('click', () => { a.href = appLink(); });
+    const cp = document.getElementById('mdgate-copy'); if (cp) cp.addEventListener('click', () => { const u = 'https://claude.ai/artifact/G4CwrzaCzWBPCUJZGvLCUR'; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => { cp.textContent = 'Copied'; }, () => { cp.textContent = u; }); });
     const x = document.getElementById('mdgate-x'); if (x) x.addEventListener('click', () => { try { localStorage.setItem('md-gate-ok', '1'); } catch (e) {} show('ready'); });
   }
   const wait = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(undefined), ms))]);
@@ -3604,7 +3605,8 @@ window.__ajReady = true;
       return;
     }
     show('checking');
-    let sample = await wait(window.claude.use('sample').catch(() => null), 20000);
+    const slow = setTimeout(() => { if (window.mdGateState === 'checking') g.innerHTML = '<b>Still connecting to Claude…</b> This can take up to a minute the first time.'; }, 8000);
+    let sample = await wait(window.claude.use('sample').catch(() => null), 60000); clearTimeout(slow);
     if (sample) { let seen = false; try { seen = localStorage.getItem('md-gate-ok') === '1'; } catch (e) {} show(seen ? 'ready' : 'consent'); return; }
     let u = await wait(window.claude.use('user').catch(() => null), 8000), id = null;
     if (u) { try { id = await wait(u.id(), 8000); } catch (e) {} }
