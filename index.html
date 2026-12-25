@@ -27,7 +27,20 @@
     set: async (d, o) => write(p, o && o.merge ? Object.assign({}, read(p) || {}, d) : d),
     update: async d => { if (read(p) === null) throw { code: 'not_found', message: 'No such document' }; write(p, Object.assign({}, read(p), d)); },
     delete: async () => write(p, null),
-    onSnapshot: f => { (subs[p] = subs[p] || []).push(f); setTimeout(() => { try { f(snap(p)); } catch (e) {} }, 0); return () => { subs[p] = (subs[p] || []).filter(x => x !== f); }; } });
+    onSnapshot: f => { (subs[p] = subs[p] || []).push(f); setTimeout(() => { try { f(snap(p)); } catch (e) {} }, 0); const stop = liveOdds(p);
+      return () => { subs[p] = (subs[p] || []).filter(x => x !== f); stop(); }; } });
+  /* LIVE ODDS (25 Dec): while the sports desk watches a league, its board comes from the desk's relay (the odds
+     key stays there), refreshed every 10 minutes; the relay itself reuses a board for 15 and guards the credits. */
+  function liveOdds(p) {
+    const m = /^odds\/([a-z]+)$/.exec(p); if (!m || !RELAY) return () => {};
+    let alive = true;
+    const pull = async () => { if (!alive) return; try {
+      const r = await fetch(RELAY + 'odds?league=' + m[1]); if (!r.ok) return;
+      const d = await r.json(); if (alive && d && Array.isArray(d.games) && d.games.length) write(p, d);
+    } catch (e) {} };
+    pull(); const t = setInterval(pull, 10 * 60e3);
+    return () => { alive = false; clearInterval(t); };
+  }
   const collection = c => ({ doc: id => doc(c + '/' + id),
     get: async () => { const docs = []; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(P + c + '/') && k.slice((P + c + '/').length).indexOf('/') < 0) docs.push(snap(k.slice(P.length))); }
       return { docs, size: docs.length, empty: !docs.length, forEach: f => docs.forEach(f) }; },
