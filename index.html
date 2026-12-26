@@ -224,6 +224,23 @@ nav a:hover{border-color:var(--mint)}
 nav a[aria-current=page]{background:var(--mint);color:#0b1a14;border-color:var(--mint)}
 main [data-v]{display:none}
 
+#mx-app{display:flex;flex-direction:column;gap:10px}
+.mxrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mxrow input{flex:1 1 160px}
+.mxchat{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:inherit;cursor:pointer}
+.mxchat b{display:block}
+.mxthread{max-height:calc(100vh - 300px);min-height:220px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px;padding:6px 2px}
+.mxmsg{max-width:86%;padding:8px 11px;border-radius:12px;background:rgba(255,255,255,.07);align-self:flex-start}
+.mxmsg.me{align-self:flex-end;background:rgba(46,230,166,.16)}
+.mxmeta{font-size:11px;opacity:.75;margin-bottom:3px}
+.mxtext{white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+.mxplay{margin-top:6px;padding:8px 10px;border-radius:10px;border:1px solid rgba(232,176,75,.5);background:rgba(232,176,75,.08)}
+.mxmsg button{font-size:11px;padding:3px 8px;border-radius:7px;margin:6px 6px 0 0}
+.mxbadge{font-size:10px;padding:1px 6px;border-radius:8px;background:#e8b04b;color:#111;margin-left:4px;font-weight:700}
+#mx-banner{position:fixed;left:50%;top:8px;transform:translate(-50%,-140%);transition:transform .25s ease;z-index:7000;width:min(520px,94vw);padding:12px 14px;border-radius:14px;background:#1d2433;color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer;touch-action:none}
+#mx-banner.on{transform:translate(-50%,0)}
+#mx-typing{font-size:12px;opacity:.75;min-height:16px}
+
 .savedn{display:inline-block;min-width:16px;padding:0 5px;margin-left:5px;border-radius:9px;background:#e8b04b;color:#111;font-size:11px;font-weight:700;line-height:16px;text-align:center}
 .svbtn{font-size:12px;padding:4px 10px;border-radius:8px;margin:8px 6px 0 0;cursor:pointer}
 .svitem{border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;margin:0 0 10px}
@@ -233,7 +250,7 @@ main [data-v]{display:none}
 .svtext{white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;margin:10px 0 4px;line-height:1.45;max-height:none}
 .svacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .svacts button,.svacts a{font-size:12px;padding:5px 10px;border-radius:8px}
-body[data-view=ask] main [data-v=ask],body[data-view=saved] main [data-v=saved],body[data-view=online] main [data-v=online],body[data-view=find] main [data-v=find],body[data-view=build] main [data-v=build],body[data-view=tools] main [data-v=tools],body[data-view=record] main [data-v=record],body[data-view=bets] main [data-v=bets],body[data-view=accounts] main [data-v=accounts],body[data-view=stocks] main [data-v=stocks],body[data-view=deals] main [data-v=deals],body[data-view=books] main [data-v=books]{display:block}
+body[data-view=ask] main [data-v=ask],body[data-view=saved] main [data-v=saved],body[data-view=messages] main [data-v=messages],body[data-view=online] main [data-v=online],body[data-view=find] main [data-v=find],body[data-view=build] main [data-v=build],body[data-view=tools] main [data-v=tools],body[data-view=record] main [data-v=record],body[data-view=bets] main [data-v=bets],body[data-view=accounts] main [data-v=accounts],body[data-view=stocks] main [data-v=stocks],body[data-view=deals] main [data-v=deals],body[data-view=books] main [data-v=books]{display:block}
 body[data-view=ask] main #chat{display:flex}
 body:not([data-view=ask]) main #chat{display:none}
 body:not([data-view=ask]) main{grid-template-columns:minmax(0,1fr)}
@@ -690,7 +707,7 @@ section{background:
   <div class="vault" aria-label="Your tracked profit"><div><b id="vprofit">$0</b><span>Tracked profit</span></div><div><b id="vhour" style="color:var(--sun)">$0</b><span>Per hour</span></div><div class="goalbar" id="goalbox"><span id="goaltxt">Set a monthly goal under My record</span><div class="tr"><i id="goalfill" style="width:0"></i></div></div></div>
 </div></header>
 <nav aria-label="Screens"><div class="wrap" id="nav">
-  <a href="#ask" data-v="ask">Ask</a><a href="#saved" data-v="saved" id="nav-saved">Saved<span id="saved-n" class="savedn" hidden></span></a><a href="#find" data-v="find">Find money</a><a href="#bets" data-v="bets">Sports bets</a><a href="#stocks" data-v="stocks">Stocks</a><a href="#deals" data-v="deals">Cars and homes</a><a href="#books" data-v="books">Books</a><a href="#online" data-v="online">Earn online</a><a href="#accounts" data-v="accounts">Accounts</a><a href="#build" data-v="build">Build and sell</a><a href="#tools" data-v="tools">Tools</a><a href="#record" data-v="record">My record</a>
+  <a href="#ask" data-v="ask">Ask</a><a href="#saved" data-v="saved" id="nav-saved">Saved<span id="saved-n" class="savedn" hidden></span></a><a href="#messages" data-v="messages" id="nav-msgs">Messages<span id="msgs-n" class="savedn" hidden></span></a><a href="#find" data-v="find">Find money</a><a href="#bets" data-v="bets">Sports bets</a><a href="#stocks" data-v="stocks">Stocks</a><a href="#deals" data-v="deals">Cars and homes</a><a href="#books" data-v="books">Books</a><a href="#online" data-v="online">Earn online</a><a href="#accounts" data-v="accounts">Accounts</a><a href="#build" data-v="build">Build and sell</a><a href="#tools" data-v="tools">Tools</a><a href="#record" data-v="record">My record</a>
 </div></nav>
 
 <main>
@@ -970,6 +987,9 @@ section{background:
     <div class="row" style="margin:12px 0"><button class="go" id="acctnext" type="button">What should I open next?</button>
       <label class="small">Show <select id="acctf"><option value="all">Everything</option></select></label></div>
     <div id="accts"></div>
+  </section>
+  <section id="msgsec" data-v="messages" aria-label="Messages">
+    <div id="mx-app"><p class="small">Loading messages…</p></div>
   </section>
   <section id="savedsec" data-v="saved" aria-label="Saved plays and plans">
     <h2 style="margin:0 0 4px">Saved plays and plans</h2>
@@ -1626,7 +1646,7 @@ async function findOpps(what, label) {
 }
 
 /* ---------------- screens ---------------- */
-const VIEWS = ['ask', 'saved', 'find', 'bets', 'stocks', 'deals', 'books', 'online', 'accounts', 'build', 'tools', 'record'];
+const VIEWS = ['ask', 'saved', 'messages', 'find', 'bets', 'stocks', 'deals', 'books', 'online', 'accounts', 'build', 'tools', 'record'];
 function showView() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : (store.get('view', 'ask'));
   document.body.dataset.view = v; store.set('view', v);
@@ -2496,6 +2516,7 @@ const _askFlow = ask; ask = async function (text, again) {
    any area or station"). Every station gets a short "How to use this" with three plain steps, and one box at the top
    takes what he wants in his own words and opens the station that does it, already asking. No extra AI call to route. */
 const HOWTO = {
+  messages: ['Type your name, then tap New group, or paste an invite code and tap Join.', 'Tap Copy invite and send it to the people you want. Only people with it can join.', 'Open a chat to talk live. Share a saved play from Saved with Send to a chat.'],
   saved: ['Tap Save under any answer, section answer or bet slip.', 'Open Saved in the menu. Tap an item to read it all, then select or tap Copy.', 'Tap Share to send it in Messages. Tick Played when you place it.'],
   find: ['Pick what kind of money you want, or leave it on all.', 'Tap Find them. The desk searches live offers for you.', 'Open a card, tap its first link, and tick each step as you do it.'],
   bets: ['Pick a sport or type the game you care about.', 'Read the odds and the chance each side wins. Nothing is certain.', 'Only bet what you can lose. Log the result in My record.'],
@@ -3995,6 +4016,11 @@ window.__ajReady = true;
       acts.append(
         button('Copy', async () => note((await copy(asText(it))) ? 'Copied.' : 'Select the text and copy it.')),
         button('Share', () => share(it.title, asText(it))),
+        button('Send to a chat', async b => { const C = window.mdChat ? window.mdChat.list() : [];
+          if (!C.length) { note('Make or join a group in Messages first.'); return; }
+          if (C.length === 1) { try { await window.mdChat.share(it, C[0].gid); note('Sent to ' + C[0].name + '.'); } catch (e) { note(e.message); } return; }
+          const pick = document.createElement('div'); pick.className = 'svacts'; C.forEach(c => pick.appendChild(button(c.kind === 'dm' ? c.name + ' (private)' : c.name, async () => { try { await window.mdChat.share(it, c.gid); note('Sent to ' + c.name + '.'); pick.remove(); } catch (e) { note(e.message); } })));
+          b.closest('.svitem').appendChild(pick); }),
         button(it.played ? 'Not played' : 'Played', () => upd(x => { x.played = !x.played; })),
         button('Rename', () => { const inp = document.createElement('input'); inp.value = it.title; inp.setAttribute('aria-label', 'New name'); inp.style.cssText = 'flex:1 1 160px';
           const ok = button('Done', () => upd(x => { x.title = inp.value.trim().slice(0, 120) || x.title; }));
@@ -4016,6 +4042,153 @@ window.__ajReady = true;
   }
   window.mdSaved = { save, load, draw, share, copy };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+
+<script>
+/* ---------------- MESSAGES (26 Dec). Joshua, 25 Dec: "a convenient place for anyone on their app to add their name
+   so we can identify who is who as well as for me so they can see me ... a fully functioning chat that is easy to
+   use ... live text and fast no delays keep message notification dropdowns from top of their screens and able to
+   swipe away or click to see inbox". Private groups joined only by invite; private chats only between people who
+   share a group. Live over one WebSocket, with a poll as the fallback when it drops. Self-contained: it uses only
+   what it defines and what the page puts on window. No prompt() or confirm() (AJ's desktop answers those itself). */
+(function () {
+  const RELAY = (window.mdRelay || 'https://money-desk-relay.moneydesk.workers.dev/').replace(/\/?$/, '/');
+  const APP = 'https://ajai-assistant.github.io/money-desk/';
+  const $ = i => document.getElementById(i), app = $('mx-app'); if (!app) return;
+  const ls = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+  let key = ls.get('md-chat-key', ''); if (!/^[A-Za-z0-9_-]{32}$/.test(key)) { const a = new Uint8Array(24); crypto.getRandomValues(a); key = btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '').slice(0, 32); ls.set('md-chat-key', key); }
+  let name = ls.get('md-chat-name', ''), chats = [], open = null, msgs = [], read = ls.get('md-chat-read', {}), ws = null, wsOk = false, down = false, typingT = 0, lastTyping = 0;
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const when = t => { const d = new Date(t), now = new Date(); const tm = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); return d.toDateString() === now.toDateString() ? tm : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ', ' + tm; };
+  const note = t => { if (window.mdSaved) { try { const n = document.getElementById('saved-note'); } catch (e) {} } let n = $('saved-note'); if (!n) { n = document.createElement('div'); n.id = 'saved-note'; n.setAttribute('role', 'status'); n.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:6000;max-width:min(520px,92vw);padding:10px 14px;border-radius:10px;background:#1d2433;color:#fff;border:1px solid rgba(255,255,255,.2);font-size:14px'; document.body.appendChild(n); } n.textContent = t; n.hidden = false; clearTimeout(note.t); note.t = setTimeout(() => { n.hidden = true; }, 3500); };
+  async function api(op, body) {
+    let r; try { r = await fetch(RELAY + 'chat/' + op, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ key, name }, body || {})) }); }
+    catch (e) { down = true; throw Object.assign(new Error('Messages could not be reached: no internet, or this copy of the desk cannot reach them.'), { code: 'MD-CHAT-NET' }); }
+    down = false; let j = {}; try { j = await r.json(); } catch (e) {}
+    if (!r.ok) throw Object.assign(new Error((j.error && j.error.message) || ('Messages error ' + r.status)), { code: 'MD-CHAT-' + r.status, type: j.error && j.error.type });
+    return j;
+  }
+  const unread = c => c.last > (read[c.gid] || 0) && !(open && open.gid === c.gid && document.body.dataset.view === 'messages');
+  function badge() { const n = chats.filter(unread).length, b = $('msgs-n'); if (b) { b.textContent = n; b.hidden = !n; } }
+  function markRead(c, id) { if (!id || (read[c.gid] || 0) >= id) return; read[c.gid] = id; ls.set('md-chat-read', read); badge();
+    try { if (wsOk) ws.send(JSON.stringify({ type: 'seen', gid: c.gid, id })); else api('seen', { gid: c.gid, id }).catch(() => {}); } catch (e) {} }
+  async function refresh() { try { const j = await api('groups'); chats = j.groups || []; badge(); if (!open && document.body.dataset.view === 'messages') draw(); } catch (e) { if (!open) draw(e); } }
+
+  /* ---- the drop-down banner: slides from the top, swipe it away or tap it to open that chat ---- */
+  function banner(c, who, text) {
+    let b = $('mx-banner'); if (!b) { b = document.createElement('div'); b.id = 'mx-banner'; b.setAttribute('role', 'alert'); document.body.appendChild(b);
+      let x0 = 0, y0 = 0; b.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+      b.addEventListener('touchmove', e => { const dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0; if (dy < -30 || Math.abs(dx) > 50) { b.classList.remove('on'); b.dataset.swiped = '1'; } }, { passive: true });
+      b.addEventListener('click', () => { if (b.dataset.swiped) { delete b.dataset.swiped; return; } b.classList.remove('on'); const c = chats.find(x => x.gid === b.dataset.gid); go(); if (c) openChat(c); }); }
+    b.dataset.gid = c.gid; b.innerHTML = '<div style="font-size:12px;opacity:.8">' + esc(c.kind === 'dm' ? 'Private message' : c.name) + ' · tap to open, swipe to dismiss</div><b>' + esc(who) + '</b>: ' + esc(text);
+    b.classList.add('on'); clearTimeout(banner.t); banner.t = setTimeout(() => b.classList.remove('on'), 6000);
+    try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {}
+  }
+  const go = () => { try { window.history.replaceState(null, '', '#messages'); } catch (x) {} window.dispatchEvent(new HashChangeEvent('hashchange')); scrollTo(0, 0); };
+
+  /* ---- live: one WebSocket; a poll takes over whenever it is down ---- */
+  function live() {
+    try { ws = new WebSocket(RELAY.replace(/^http/, 'ws') + 'chat/ws'); } catch (e) { return; }
+    ws.onopen = () => { ws.send(JSON.stringify({ type: 'auth', key })); };
+    ws.onmessage = ev => { let m = {}; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.type === 'ready') { wsOk = true; live.wait = 1000; return; }
+      const c = chats.find(x => x.gid === m.gid);
+      if (m.type === 'new') { if (c) c.last = Math.max(c.last, m.id); else refresh();
+        if (open && open.gid === m.gid) pull(); else if (c) { badge(); if (document.body.dataset.view !== 'messages' || !open) draw && (document.body.dataset.view === 'messages' && draw()); banner(c, m.name, m.text); } else banner({ gid: m.gid, name: 'Messages' }, m.name, m.text); }
+      if (m.type === 'typing' && open && open.gid === m.gid) { const t = $('mx-typing'); if (t) { t.textContent = m.name + ' is typing…'; clearTimeout(typingT); typingT = setTimeout(() => { t.textContent = ''; }, 3500); } }
+      if (m.type === 'seen' && open && open.gid === m.gid) pull(true);
+    };
+    ws.onclose = () => { wsOk = false; live.wait = Math.min((live.wait || 1000) * 2, 30000); setTimeout(live, live.wait); };
+    ws.onerror = () => { try { ws.close(); } catch (e) {} };
+  }
+  setInterval(() => { if (document.hidden) return; if (!wsOk) { if (open) pull(); else refresh(); } }, 8000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); if (open) pull(); } });
+
+  /* ---- screens ---- */
+  function draw(err) {
+    if (open) return thread();
+    const nm = '<div class="mxrow"><label class="small" for="mx-name" style="flex:0 0 auto">Your name</label><input id="mx-name" maxlength="30" placeholder="So people know who you are" value="' + esc(name) + '"><button type="button" id="mx-savename">Save</button></div>';
+    let h = '<h2 style="margin:0">Messages</h2><p class="small" style="margin:0">Private: only people you send an invite to can join. Chat live, and share plays from Saved.</p>' + nm;
+    if (err) h += '<p class="small" style="color:#ffb4a8">' + esc(err.message) + ' Code ' + esc(err.code || 'MD-CHAT') + '.' + (err.code === 'MD-CHAT-NET' ? ' <a href="' + APP + '#messages" target="_blank" rel="noopener">Open messages in the Money Desk app</a>' : '') + '</p>';
+    h += '<div class="mxrow"><input id="mx-gname" maxlength="40" placeholder="New group name, like Sunday crew"><button type="button" id="mx-new" class="go">New group</button></div>';
+    h += '<div class="mxrow"><input id="mx-code" maxlength="14" placeholder="Invite code, like 7KQ2M9XHTP" value="' + esc(draw.code || '') + '"><button type="button" id="mx-join">Join</button></div>';
+    h += '<div id="mx-list">' + (chats.length ? '' : '<p class="small">No chats yet. Make a group and send the invite, or join with a code someone sent you.</p>') + '</div>';
+    app.innerHTML = h;
+    const list = $('mx-list');
+    chats.slice().sort((a, b) => b.last - a.last).forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mxchat';
+      b.innerHTML = '<span><b>' + esc(c.kind === 'dm' ? c.name + ' (private)' : c.name) + '</b><span class="small">' + (c.kind === 'dm' ? 'Private chat' : c.members.length + ' people: ' + esc(c.members.map(m => m.name + (m.owner ? ' (owner)' : '')).join(', ').slice(0, 90))) + '</span></span>' + (unread(c) ? '<span class="mxbadge">new</span>' : '');
+      b.onclick = () => openChat(c); list.appendChild(b); });
+    $('mx-savename').onclick = async () => { const v = $('mx-name').value.trim().slice(0, 30); if (!v) return note('Type your name first.'); name = v; ls.set('md-chat-name', name); note('Saved. People see you as ' + name + '.'); if (chats.length) api('rename', { gid: chats[0].gid }).catch(() => {}); };
+    const needName = () => { const v = $('mx-name').value.trim(); if (v && v !== name) { name = v.slice(0, 30); ls.set('md-chat-name', name); } if (!name) { note('Type your name first, so people know who you are.'); $('mx-name').focus(); return true; } return false; };
+    $('mx-new').onclick = async () => { if (needName()) return; try { const j = await api('create', { group: $('mx-gname').value.trim() }); chats.push(j.group); openChat(j.group); note('Group made. Tap Copy invite and send it.'); } catch (e) { note(e.message + ' Code ' + e.code + '.'); } };
+    $('mx-join').onclick = async () => { if (needName()) return; try { const j = await api('join', { code: $('mx-code').value }); draw.code = ''; await refresh(); openChat(j.group); note('You joined ' + j.group.name + '.'); } catch (e) { note(e.message + ' Code ' + e.code + '.'); } };
+  }
+  async function openChat(c) { open = c; msgs = []; thread(); await pull(); }
+  async function pull(quiet) {
+    if (!open) return; const c = open;
+    try { const j = await api('poll', { gid: c.gid, after: quiet ? 0 : (msgs.length ? msgs[msgs.length - 1].id : 0) });
+      if (open !== c) return; Object.assign(c, j.group); const i = chats.findIndex(x => x.gid === c.gid); if (i >= 0) chats[i] = c; else chats.push(c);
+      if (quiet) msgs = j.msgs; else msgs = msgs.concat(j.msgs.filter(m => !msgs.some(x => x.id === m.id)));
+      renderMsgs(); if (document.body.dataset.view === 'messages' && !document.hidden && msgs.length) markRead(c, msgs[msgs.length - 1].id);
+    } catch (e) { if (e.type === 'not_member') { note('You are no longer in that chat.'); open = null; refresh(); draw(); } else { const t = $('mx-typing'); if (t) t.textContent = e.message + ' Code ' + e.code + '.'; } }
+  }
+  function thread() {
+    const c = open; const inv = c.kind !== 'dm' ? APP + '#join=' + c.code : '';
+    app.innerHTML = '<div class="mxrow"><button type="button" id="mx-back">‹ Inbox</button><b style="flex:1">' + esc(c.kind === 'dm' ? c.name + ' (private)' : c.name) + '</b><button type="button" id="mx-people">People</button></div>'
+      + '<div id="mx-panel" hidden></div><div class="mxthread" id="mx-thread" aria-live="polite"></div><div id="mx-typing"></div>'
+      + '<div class="mxrow" style="align-items:flex-end"><textarea id="mx-text" rows="2" maxlength="2000" placeholder="Message" style="flex:1 1 200px;resize:vertical"></textarea><button type="button" id="mx-send" class="go">Send</button></div>'
+      + '<div class="mxrow"><button type="button" id="mx-shareplay">Share a saved play</button>' + (inv ? '<button type="button" id="mx-invite">Copy invite</button>' : '') + '</div><div id="mx-pick"></div>';
+    $('mx-back').onclick = () => { open = null; refresh(); draw(); };
+    const send = async () => { const t = $('mx-text').value.trim(); if (!t) return; if (!name) { open = null; draw(); return note('Add your name first.'); }
+      $('mx-send').disabled = true; try { await api('send', { gid: c.gid, text: t }); $('mx-text').value = ''; await pull(); } catch (e) { note(e.message + ' Code ' + e.code + '.'); } finally { $('mx-send').disabled = false; $('mx-text').focus(); } };
+    $('mx-send').onclick = send;
+    $('mx-text').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !window.ajIsTouch) { e.preventDefault(); send(); } });
+    $('mx-text').addEventListener('input', () => { const n = Date.now(); if (wsOk && n - lastTyping > 2500) { lastTyping = n; try { ws.send(JSON.stringify({ type: 'typing', gid: c.gid })); } catch (e) {} } });
+    if ($('mx-invite')) $('mx-invite').onclick = () => shareInvite(c);
+    $('mx-shareplay').onclick = () => pickSaved(c);
+    $('mx-people').onclick = () => { const p = $('mx-panel'); p.hidden = !p.hidden; if (!p.hidden) people(c); };
+    renderMsgs();
+  }
+  async function shareInvite(c) { const t = 'Join my group "' + c.name + '" on the Money Desk: ' + APP + '#join=' + c.code + '\nOr open Messages and type the code ' + c.code + '.';
+    if (navigator.share) { try { await navigator.share({ title: 'Money Desk group', text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
+    try { await navigator.clipboard.writeText(t); note('Invite copied. Paste it in a text to the people you want.'); } catch (e) { note('Invite code: ' + c.code); } }
+  function people(c) {
+    const p = $('mx-panel');
+    p.innerHTML = '<div class="small" style="margin:4px 0">' + c.members.map(m => '<div class="mxrow" style="margin:4px 0"><span style="flex:1">' + esc(m.name) + (m.owner ? ' <span class="mxbadge">owner</span>' : '') + (m.me ? ' (you)' : '') + '</span>'
+      + (!m.me && c.kind !== 'dm' ? '<button type="button" data-dm="' + m.n + '">Message privately</button>' : '') + (c.mine && !m.me && c.kind !== 'dm' ? '<button type="button" data-rm="' + m.n + '">Remove</button>' : '') + '</div>').join('')
+      + (c.kind !== 'dm' ? '<div class="mxrow">Invite code <b class="mxtext">' + esc(c.code) + '</b>' + (c.mine ? '<button type="button" id="mx-newcode">New code</button>' : '') + '</div>' : '') + '<button type="button" id="mx-leave">Leave this chat</button></div>';
+    p.querySelectorAll('[data-dm]').forEach(b => b.onclick = async () => { try { const j = await api('dm', { gid: c.gid, n: Number(b.dataset.dm) }); await refresh(); openChat(j.group); } catch (e) { note(e.message + ' Code ' + e.code + '.'); } });
+    p.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Tap again to remove'; return; } try { const j = await api('remove', { gid: c.gid, n: Number(b.dataset.rm) }); Object.assign(c, j.group); people(c); note('Removed. The invite code changed, so they cannot rejoin with the old one.'); } catch (e) { note(e.message); } });
+    if ($('mx-newcode')) $('mx-newcode').onclick = async () => { try { const j = await api('newcode', { gid: c.gid }); Object.assign(c, j.group); people(c); note('New invite code made. The old one no longer works.'); } catch (e) { note(e.message); } };
+    $('mx-leave').onclick = async e => { const b = e.target; if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Tap again to leave'; return; } try { await api('leave', { gid: c.gid }); open = null; await refresh(); draw(); note('You left the chat.'); } catch (x) { note(x.message); } };
+  }
+  function renderMsgs() {
+    const box = $('mx-thread'); if (!box || !open) return; const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+    box.innerHTML = msgs.length ? '' : '<p class="small">No messages yet. Say hello, or share a saved play.</p>';
+    const owner = open.members.find(m => m.owner);
+    msgs.forEach(m => { const d = document.createElement('div'); d.className = 'mxmsg' + (m.me ? ' me' : ''); d.dataset.id = m.id;
+      d.innerHTML = '<div class="mxmeta">' + esc(m.me ? 'You' : m.name) + (owner && !m.me && owner.name === m.name ? ' <span class="mxbadge">owner</span>' : '') + ' · ' + when(m.at) + '</div>'
+        + (m.text ? '<div class="mxtext">' + esc(m.text) + '</div>' : '')
+        + (m.play ? '<div class="mxplay"><b>' + esc(m.play.title) + '</b>' + (m.play.section ? ' <span class="small">' + esc(m.play.section) + '</span>' : '') + '<div class="mxtext" style="margin-top:4px">' + esc(m.play.text) + '</div><div class="small" style="margin-top:4px">Nothing is guaranteed. Bet only what you can afford to lose.</div></div>' : '');
+      const cp = document.createElement('button'); cp.type = 'button'; cp.textContent = 'Copy'; cp.onclick = async () => { const t = (m.text || '') + (m.play ? (m.text ? '\n\n' : '') + m.play.title + '\n' + m.play.text : ''); try { await navigator.clipboard.writeText(t); note('Copied.'); } catch (e) { note('Select the text and copy it.'); } }; d.appendChild(cp);
+      if (m.play && window.mdSaved) { const sv = document.createElement('button'); sv.type = 'button'; sv.textContent = 'Save'; sv.onclick = () => { if (window.mdSaved.save({ title: m.play.title, text: m.play.text, section: (m.play.section || 'Messages') + ' (from ' + m.name + ')' })) sv.textContent = 'Saved'; }; d.appendChild(sv); }
+      box.appendChild(d); });
+    const mine = msgs.filter(m => m.me).pop();
+    if (mine) { const seen = open.members.filter(x => !x.me && x.seen >= mine.id).map(x => x.name); if (seen.length) { const s = document.createElement('div'); s.className = 'small'; s.style.cssText = 'align-self:flex-end;opacity:.7'; s.textContent = 'Seen by ' + seen.join(', '); box.appendChild(s); } }
+    if (atEnd || !renderMsgs.done) box.scrollTop = box.scrollHeight; renderMsgs.done = true;
+  }
+  function pickSaved(c) {
+    const L = window.mdSaved ? window.mdSaved.load() : [], p = $('mx-pick');
+    if (!L.length) { p.innerHTML = '<p class="small">Nothing saved yet. Tap Save under an answer or bet slip first.</p>'; return; }
+    p.innerHTML = '<p class="small" style="margin:6px 0">Tap one to send it:</p>'; L.slice(0, 30).forEach(it => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mxchat'; b.innerHTML = '<span><b>' + esc(it.title) + '</b><span class="small">' + esc(it.section) + '</span></span>';
+      b.onclick = async () => { try { await api('send', { gid: c.gid, text: '', play: { title: it.title, text: it.text, section: it.section } }); p.innerHTML = ''; await pull(); note('Shared.'); } catch (e) { note(e.message + ' Code ' + e.code + '.'); } }; p.appendChild(b); });
+  }
+  window.mdChat = { list: () => chats, share: async (it, gid) => { const c = chats.find(x => x.gid === gid) || chats[0]; if (!c) throw new Error('Make or join a group in Messages first.'); await api('send', { gid: c.gid, text: '', play: { title: it.title, text: it.text, section: it.section } }); return c; }, open: g => { const c = chats.find(x => x.gid === g); go(); if (c) openChat(c); }, refresh, _api: api };
+  // an invite link opens Messages with the code filled in
+  const m = /#join=([A-Za-z0-9-]{10,14})/.exec(location.hash); if (m) { draw.code = m[1].toUpperCase(); try { window.history.replaceState(null, '', '#messages'); } catch (x) {} setTimeout(() => window.dispatchEvent(new HashChangeEvent('hashchange')), 0); }
+  addEventListener('hashchange', () => { if (document.body.dataset.view === 'messages') { if (open) pull(); else { refresh(); draw(); } } });
+  draw(); refresh(); live();
 })();
 </script>
 
