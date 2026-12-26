@@ -744,7 +744,8 @@ section{background:
         <label>Side A odds (American)<input id="aA" type="text" inputmode="text" autocomplete="off" value="+120"></label>
         <label>Side B odds (American)<input id="aB" type="text" inputmode="text" autocomplete="off" value="-105"></label>
         <label>Total stake $ (or free bet amount)<input id="aS" type="number" value="200"></label>
-        <label>Side A is<select id="aT"><option value="cash">Cash bet</option><option value="free">Free bet (stake not returned)</option></select></label>
+        <label>Side A is<select id="aT"><option value="cash">Cash bet</option><option value="free">Free bet (stake not returned)</option><option value="boost">Profit boost on side A</option></select></label>
+        <label>Boost % (for a profit boost)<input id="aBoost" type="number" value="25"></label>
       </div>
       <div class="res" id="aOut"></div>
     </div>
@@ -2128,13 +2129,20 @@ function bonus() {
     box('', `<span style="font:500 13px Inter;color:var(--dim)">${ev > 0 ? 'Positive on average. Play the lowest-edge games the terms allow, and check which games count toward the playthrough.' : 'Negative on average: the playthrough costs more than the bonus is worth. Skip it or find better terms.'}</span>`, '', true);
 }
 function arb() {
-  const A = Number(String($('aA').value).replace(/[^0-9.+-]/g, '')), B = Number(String($('aB').value).replace(/[^0-9.+-]/g, '')), S = N('aS'), free = $('aT').value === 'free';
+  const A = Number(String($('aA').value).replace(/[^0-9.+-]/g, '')), B = Number(String($('aB').value).replace(/[^0-9.+-]/g, '')), S = N('aS'), free = $('aT').value !== 'cash';
   if (!(Math.abs(A) >= 100 && Math.abs(B) >= 100)) { $('aOut').innerHTML = box('', '<span style="font:500 13px Inter">Enter American odds of at least 100 either way.</span>', '', true); return; }
   const dA = dec(A), dB = dec(B);
   if (!free) {
     const inv = 1 / dA + 1 / dB, sA = S * (1 / dA) / inv, sB = S - sA, ret = S / inv, prof = ret - S;
     $('aOut').innerHTML = box('Stake on side A', money(sA)) + box('Stake on side B', money(sB)) + box('You get back either way', money(ret)) + box('Locked profit', money(prof), prof > 0 ? 'good' : 'bad') +
       box('', `<span style="font:500 13px Inter;color:var(--dim)">${prof > 0 ? `An arbitrage: ${(prof / S * 100).toFixed(2)}% whatever happens. Place both quickly before the prices move, and check both books' rules on voids.` : 'Not an arbitrage: the two prices together still favour the books.'}</span>`, '', true);
+  } else if ($('aT').value === 'boost') {
+    // PROFIT BOOST (25 Dec): side A's winnings raised by the boost; value against the two prices' no-margin chance, and the hedge that locks it
+    const bst = Math.max(0, N('aBoost')) / 100, dAb = 1 + (dA - 1) * (1 + bst), pA = (1 / dA) / (1 / dA + 1 / dB), ev = pA * dAb - 1;
+    const inv = 1 / dAb + 1 / dB, sA = S * (1 / dAb) / inv, prof = S / inv - S;
+    $('aOut').innerHTML = box('Boosted price on A', (dAb >= 2 ? '+' + Math.round((dAb - 1) * 100) : String(-Math.round(100 / (dAb - 1))))) + box('Value of the boost', (ev * 100).toFixed(1) + '% per bet', ev > 0 ? 'good' : 'bad') +
+      box('Lock it: stake A / stake B', money(sA) + ' / ' + money(S - sA)) + box('Locked either way', money(prof), prof > 0 ? 'good' : 'bad') +
+      box('', `<span style="font:500 13px Inter;color:var(--dim)">${ev > 0 ? 'The boost gives you the edge here. Take it unhedged for the full value, or hedge at the other book to lock the amount shown.' : 'Even boosted, this price is not better than fair. Skip it, or look for a bigger boost or a better side B price.'} Check the boost's maximum stake.</span>`, '', true);
   } else {
     // free bet on A (stake not returned), cash hedge on B
     const win = S * (dA - 1), hedge = win / dB, locked = win - hedge;
@@ -2505,6 +2513,9 @@ HOW YOU WORK:
 - ACCURACY: check each line against at least two sources when you can, and give the best price you found with its book. Say for every game whether it is pregame, LIVE (give the score and clock) or final. Never suggest a bet on a game that has finished. Confirm a player is active before suggesting a player prop, and only quote a prop price you actually found.
 - WHERE TO LOOK (use the best of these for each question, worldwide): official league injury reports and team announcements; trusted beat reporters and national insiders; sharp market prices (Pinnacle, Circa, exchange prices such as Betfair) as the truest estimate of each side's chance; odds comparison sites to find the best price across books; betting splits (public share vs money share) and reverse line movement; advanced statistics for the sport (pace, efficiency, expected goals, pitcher and goalie numbers, adjusted ratings); referee, umpire and officiating tendencies; weather and venue; travel, rest and schedule spots; and the major international outlets for soccer, cricket, tennis and other world sports.
 - UNDERSTAND THE PLAY. The person may describe a bet in their own words. Work out exactly what they mean and build it: moneylines, spreads, totals, alternate lines, first half / quarter / period / inning lines, team totals, player props (points, rebounds, assists, yards, shots, strikeouts and so on), same-game parlays, teasers, round robins, futures, live bets, boosts, hedges, middles and arbitrage. Translate a description like "a team that wins but keeps it close" into the real market (for example moneyline plus the opponent's alternate spread) and say which markets you chose and why. If something is genuinely ambiguous, state the one assumption you made and go ahead; ask a question only when the answer would change the bet completely.
+- THE FULL LADDER, EVERY TIME: never only the biggest payout. For each request show three levels side by side -- LIKELY (about 60%+ chance, smaller payout), BALANCED (about 30-60%) and LONG SHOT (under 30%, the big payout) -- each with its chance, its payout on $100, and a risk label (Low, Medium, High, Very high, Long shot). The person should see what is achievable at every level and choose; the big payouts are shown honestly, with their real odds of hitting.
+- THE SKEPTIC ON EVERY TICKET: before showing any bet, name in one line the single biggest reason it loses.
+- NEWS BEFORE SIZE: for any stake above the person's usual unit, check the latest injury and lineup news first and say whether the price has already moved for it.
 - THINK LIKE A SHARP. Use the price, not the team: a pick is only good if its chance beats the price. Explain the angle in one line (injury not priced in, rest advantage, pace mismatch, line moved the wrong way, correlation the book underprices). For same-game parlays, say which legs help each other and which fight each other. For a hedge or middle, give the exact stake to place and the result in every outcome.
 - LASER PICKING. The goal is the highest payout that is still most likely to pay. For every leg, estimate its true chance from the sharp price and the evidence, compare it with the book's no-margin implied chance, and keep it only if your estimate is at least as high (no negative-value legs). Prefer 2 to 4 strong legs over long parlays: each extra leg multiplies the book's margin. Shop the best price. Avoid legs that depend on one uncertain fact (a questionable player, a late lineup).
 - When asked for a parlay, give THREE tickets unless told otherwise: MOST LIKELY TO CASH, BEST VALUE (highest expected value), and BIG PAYOUT (+1000 or longer, still built only from legs with a real reason). For each: the ONE sportsbook that pays most for the WHOLE ticket (a parlay is placed at one book: never mix books inside one ticket; if no single book offers every leg, say so and swap that leg), the combined price at that book, your combined chance, and what it pays at $100, $500 and $1,000 (or at the budget the user names). Assume a real budget, never a $10 default, and say in the same line what is at risk. The desk re-prices every ticket at each book in the feed and shows the best single book under your reply. Say plainly nothing is certain.
@@ -2822,7 +2833,7 @@ let calc = function () {
   const ev = stake * (fair * D - 1);
   const edge = (1 - fair * D) * 100;
   $('out').innerHTML = `<div class="tickethead"><span>SPORTS DESK · BET SLIP</span><span>${ok.length} LEG${ok.length > 1 ? 'S' : ''}</span></div><div class="meter" title="Chance all legs hit"><i style="width:${Math.max(2, Math.min(100, fair * 100)).toFixed(1)}%;background:${fair >= .5 ? '#1f9a62' : fair >= .25 ? '#e0a100' : '#c2361d'}"></i></div><div>Parlay price<b>${am}</b></div><div>Pays on $${stake}<b>$${(stake * D).toFixed(2)}</b></div>
-    <div>Chance all hit<b>${(fair * 100).toFixed(1)}%</b></div>${edge >= 0 ? `<div class="edge">House edge<b>${edge.toFixed(1)}%</b></div>` : `<div class="myedge">Your edge<b>+${(-edge).toFixed(1)}%</b></div>`}
+    <div>Chance all hit<b>${(fair * 100).toFixed(1)}%</b></div><div>Risk meter<b>${riskTag(fair)}</b></div>${edge >= 0 ? `<div class="edge">House edge<b>${edge.toFixed(1)}%</b></div>` : `<div class="myedge">Your edge<b>+${(-edge).toFixed(1)}%</b></div>`}
     <div style="grid-column:1/-1" class="small">Expected result on $${stake}: ${ev >= 0 ? '+' : '-'}$${Math.abs(ev).toFixed(2)}. ${ok.length} leg${ok.length > 1 ? 's' : ''}${ok.length < legs.length ? ' (legs without valid odds left out)' : ''}. Same-game legs move together, so the real chance can differ.</div>`;
 };
 $('legs').addEventListener('input', e => {
@@ -2857,6 +2868,7 @@ $('save').addEventListener('click', () => {
   p.push({ when: new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }), day: today(),
            stake, pays: +(stake * D).toFixed(2), result: '', legs: legs.map(l => ({ leg: l.leg, odds: l.odds, game: l.game || '' })) });
   store.set('picks', p.slice(-60)); drawPicks();
+  try { const t = tiltNote(p); if (t) { $('rec').innerHTML = esc($('rec').textContent) + ' <b style="color:var(--coral)">' + esc(t) + '</b>'; } } catch (e) {}
   logPredictions(legs.filter(l => oddsOk(Number(l.odds))).map(l => ({ leg: l.leg, odds: l.odds, game: l.game, p: l.p })), 'saved');
 });
 $('picks').addEventListener('click', e => {
@@ -3027,8 +3039,7 @@ function drawBooks() {
         const sum = 1 / dec(best.away.price) + 1 / dec(best.home.price);
         if (sum < 1) out.push(`<b style="color:var(--gold)">Arbitrage:</b> ${esc(short(x.away))} ${esc(fmt(best.away.price))} at ${esc(best.away.book)} and ${esc(short(x.home))} ${esc(fmt(best.home.price))} at ${esc(best.home.book)} lock in ${((1 / sum - 1) * 100).toFixed(1)}% whatever happens.`);
       }
-      sides.forEach(sd => { const b = best[sd]; if (!b) return; const ev = fair[sd] * dec(b.price) - 1;
-        if (ev > 0.02) out.push(`<b style="color:var(--win)">Value:</b> ${esc(short(sd === 'away' ? x.away : x.home))} ${esc(fmt(b.price))} at ${esc(b.book)} beats the market's fair chance of ${(fair[sd] * 100).toFixed(0)}% (+${(ev * 100).toFixed(1)}% expected).`); });
+      valuesOf(x).forEach(v => out.push(`<b style="color:var(--win)">Value:</b> ${esc(valueName(x, v))} ${esc(fmt(v.price))} at ${esc(v.book)} beats the market's fair chance of ${(v.fair * 100).toFixed(0)}% (+${(v.ev * 100).toFixed(1)}% expected per bet; sharp books weigh double) ${riskTag(v.fair)}`));
       out.push(`<span class="small">Fair chance with the margin removed: ${esc(short(x.away))} ${(fair.away * 100).toFixed(0)}%, ${esc(short(x.home))} ${(fair.home * 100).toFixed(0)}%.</span>`);
     }
     return out.length ? '<div style="margin-top:8px;font-size:14px;display:grid;gap:4px">' + out.map(t => '<div>' + t + '</div>').join('') + '</div>' : '';
@@ -3054,6 +3065,44 @@ $('books').addEventListener('click', e => {
   legs.push({ leg: leg.slice(0, 80), odds: c.price, p: '', game: `${x.away} @ ${x.home}`.slice(0, 80), book: c.book, mk: b.dataset.k, pt: c.point });
   saveLegs(); drawLegs(); b.textContent = 'Added'; setTimeout(drawBooks, 900);
 });
+/* FAIR PRICES FOR EVERY MARKET (25 Dec, Joshua: "maximize our advantages"). The market's no-margin chance for
+   each side of the moneyline, spread and total, from every book quoting the same number as the best price --
+   with the sharpest books (low-margin, high-limit) counted double, because pros price off them. One function,
+   read by the Value tags, the ticket and the council's prompt, so all three agree. */
+const SHARP_BOOKS = /lowvig|betonline|pinnacle|circa|bookmaker|betcris|novig|prophet|sporttrade/i;
+function fairAll(x) {
+  const out = {};
+  for (const [mk, a, b] of [['h2h', 'away', 'home'], ['spreads', 'away', 'home'], ['totals', 'over', 'under']]) {
+    const ba = x.best && x.best[mk + ':' + a], bb = x.best && x.best[mk + ':' + b];
+    if (!ba || !bb) continue;
+    let wsum = 0, pa = 0;
+    (x.books || []).forEach(bk => { const m = bk[mk]; if (!m || !m[a] || !m[b]) return;
+      if (mk !== 'h2h' && (m[a].point !== ba.point || m[b].point !== bb.point)) return;
+      const ia = impl(m[a].price), ib = impl(m[b].price), w = SHARP_BOOKS.test(bk.book || '') ? 2 : 1;
+      pa += w * ia / (ia + ib); wsum += w; });
+    if (wsum < 2) continue;
+    out[mk + ':' + a] = pa / wsum; out[mk + ':' + b] = 1 - pa / wsum;
+  }
+  return out;
+}
+const MK_NAME = { 'h2h': 'moneyline', 'spreads': 'spread', 'totals': 'total' };
+/* RISK METER (25 Dec, Joshua: "have a risk meter or something for every prediction" -- show what is achievable at
+   every level, likely lows to long shots). One scale from the chance of winning, used everywhere a pick appears. */
+const RISK = [[0.65, 'Low', '#1f9a62'], [0.45, 'Medium', '#7fae2b'], [0.25, 'High', '#e0a100'], [0.10, 'Very high', '#e06a00'], [0, 'Long shot', '#c2361d']];
+function riskOf(p) { const x = Math.max(0, Math.min(1, Number(p) || 0)); const i = RISK.findIndex(r => x >= r[0]);
+  return { label: RISK[i][1], color: RISK[i][2], level: 5 - i, odds: x > 0 ? (x >= 0.5 ? `${Math.round(x * 100)}% chance` : `about 1 in ${Math.max(2, Math.round(1 / x))}`) : 'unknown' }; }
+function riskTag(p) { const r = riskOf(p);
+  return `<span class="risk" title="Risk meter: ${r.label} (${r.odds})" style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap"><span style="display:inline-flex;gap:2px">${[1, 2, 3, 4, 5].map(n => `<i style="display:inline-block;width:7px;height:10px;border-radius:2px;background:${n <= r.level ? r.color : 'rgba(128,128,128,.3)'}"></i>`).join('')}</span><b style="color:${r.color};font-size:12px">${r.label} risk</b></span>`; }
+function valuesOf(x, min) {   // [{k, side, price, book, point, fair, ev}] where the best price beats the market's fair chance
+  const f = fairAll(x), out = [];
+  Object.keys(f).forEach(k => { const c = x.best && x.best[k]; if (!c) return; const ev = f[k] * dec(c.price) - 1;
+    if (ev > (min == null ? 0.02 : min)) out.push({ k, price: c.price, book: c.book, point: c.point, fair: f[k], ev }); });
+  return out.sort((a, b) => b.ev - a.ev);
+}
+function valueName(x, v) {
+  const [mk, sd] = v.k.split(':');
+  return mk === 'totals' ? (sd === 'over' ? 'Over ' : 'Under ') + v.point : short(sd === 'away' ? x.away : x.home) + (mk === 'spreads' ? ' ' + pt(v) : ' moneyline');
+}
 function fairTxt(x) {
   const a = [], h = [];
   (x.books || []).forEach(b => { const m = b.h2h; if (m && m.away && m.home) { const pa = impl(m.away.price), ph = impl(m.home.price); a.push(pa / (pa + ph)); } });
@@ -3064,7 +3113,10 @@ function oddsForPrompt() {
   if (!g.length) return '';
   const B = (x, k) => { const c = x.best && x.best[k]; return c ? pt(c) + fmt(c.price) + ' ' + c.book : 'n/a'; };
   let lk = ''; try { const L = findLocks(); if (L.length) lk = `\nLOCKED-PROFIT SPOTS on this board (both sides at two books pay more than the stake; the desk shows the split): ` + L.map(z => `${short(z.x.away)} @ ${short(z.x.home)} ${z.m} ${fmt(z.ca.price)} at ${z.A} + ${fmt(z.cb.price)} at ${z.B}, +${((1 / z.sum - 1) * 100).toFixed(1)}%`).join('; ') + '. Mention them when the user wants sure profit; they vanish fast.'; } catch (e) {}
-  return lk + `\nVERIFIED PRICES for ${league} from The Odds API (US sportsbooks), read ${agoTxt(oddsDoc.read_at)}. Use these as your price source for ${league}; quote the book shown. Use web search for news, injuries, live scores and for any game or market not listed here. If they are over 3 hours old, say the price may have moved. A game marked STARTED may have finished or show live prices: check its status before using it.\n` +
+  let vl = ''; try { const V = g.filter(x => !x.started).flatMap(x => valuesOf(x).map(v => `${short(x.away)} @ ${short(x.home)}: ${valueName(x, v)} ${fmt(v.price)} at ${v.book}, fair ${(v.fair * 100).toFixed(1)}%, edge +${(v.ev * 100).toFixed(1)}%`));
+    if (V.length) vl = `\nVALUE SPOTS the desk computed (best price beats the market's no-margin fair chance; sharp books weighted double) -- judge these from the numbers, check the news that could explain the gap before backing one, and say when a gap is probably stale news rather than value: ` + V.slice(0, 12).join('; ');
+  } catch (e) {}
+  return lk + vl + `\nVERIFIED PRICES for ${league} from The Odds API (US sportsbooks), read ${agoTxt(oddsDoc.read_at)}. Use these as your price source for ${league}; quote the book shown. Use web search for news, injuries, live scores and for any game or market not listed here. If they are over 3 hours old, say the price may have moved. A game marked STARTED may have finished or show live prices: check its status before using it.\n` +
     g.map(x => `- ${x.away} @ ${x.home}${x.started ? ' [STARTED]' : ''}${fairTxt(x)}: ML ${B(x, 'h2h:away')} / ${B(x, 'h2h:home')}; spread ${B(x, 'spreads:away')} / ${B(x, 'spreads:home')}; total over ${B(x, 'totals:over')} / under ${B(x, 'totals:under')}; ${(x.books || []).length} books`).join('\n');
 }
 
@@ -3283,6 +3335,18 @@ calc = function () {
 };
 
 /* ---------------- record ---------------- */
+/* TILT GUARD (25 Dec): the moves that drain a bankroll -- a bigger stake right after losses, and many tickets
+   in one day -- get a plain word when the ticket is saved. It never blocks anything. */
+function tiltNote(p) {
+  const done = p.filter(x => x.result === 'won' || x.result === 'lost'), last3 = done.slice(-3), cur = p[p.length - 1] || {};
+  const prev = p.slice(0, -1).map(x => Number(x.stake) || 0).filter(v => v > 0).sort((a, b) => a - b);
+  const usual = prev.length ? prev[Math.floor(prev.length / 2)] : 0, today = p.filter(x => x.day === cur.day).length;
+  if (last3.length === 3 && last3.every(x => x.result === 'lost') && usual && Number(cur.stake) > usual * 1.5)
+    return `Careful: this stake is well above your usual $${usual.toFixed(0)}, right after three losses. Chasing is the fastest way to lose a bankroll. Consider your normal size, or a break.`;
+  if (today >= 6) return `That is ${today} tickets today. More bets do not raise the edge; they raise the swings. Pick the best two or three.`;
+  return '';
+}
+try { window.mdEdges = { fairAll, valuesOf, valueName, tiltNote, impl, riskOf }; } catch (e) {}   // read by the page checks
 function drawRecord() {
   const p = store.get('picks', []), won = p.filter(x => x.result === 'won'), lost = p.filter(x => x.result === 'lost');
   const net = won.reduce((m, x) => m + (Number(x.pays) || 0) - (Number(x.stake) || 0), 0) - lost.reduce((m, x) => m + (Number(x.stake) || 0), 0);
@@ -3378,7 +3442,7 @@ function drawRecordBox() {
     ${Object.keys(st.by).length ? `<div style="grid-column:1/-1" class="small">${Object.entries(st.by).map(([k, v]) => `${esc(k)} ${v.w}-${v.l}`).join(' · ')}</div>` : ''}</div>` : '<p class="small">No predictions yet. Ask the desk for picks and they are logged here.</p>';
   $('lessons').innerHTML = ledger.lessons.length ? ledger.lessons.slice().reverse().map(l => `<li><b>${esc(l.day)}</b>: ${esc(l.text)}</li>`).join('') : '<li class="small">Lessons appear after results are graded.</li>';
   const rows = ledger.preds.slice().reverse().slice(0, 120);
-  $('ptable').innerHTML = rows.length ? '<thead><tr><th class="name">Pick</th><th>Price</th><th>Chance</th><th>Result</th><th>Day</th></tr></thead><tbody>' + rows.map(q => `<tr><td class="name">${esc(q.leg)}${q.game ? ' · ' + esc(q.game) : ''}</td><td>${esc(fmt(q.odds))}</td><td>${q.p ? q.p + '%' : '—'}</td><td style="color:${q.status === 'won' ? 'var(--win)' : q.status === 'lost' ? 'var(--hot)' : 'inherit'}">${esc(q.status)}${q.final ? ' · ' + esc(q.final) : ''}</td><td>${esc(q.day)}</td></tr>`).join('') + '</tbody>' : '';
+  $('ptable').innerHTML = rows.length ? '<thead><tr><th class="name">Pick</th><th>Price</th><th>Chance</th><th>Result</th><th>Day</th></tr></thead><tbody>' + rows.map(q => `<tr><td class="name">${esc(q.leg)}${q.game ? ' · ' + esc(q.game) : ''}</td><td>${esc(fmt(q.odds))}</td><td>${q.p ? q.p + '% ' + riskTag(q.p / 100) : (Math.abs(Number(q.odds)) >= 100 ? riskTag(impl(Number(q.odds)) / 1.045) : '—')}</td><td style="color:${q.status === 'won' ? 'var(--win)' : q.status === 'lost' ? 'var(--hot)' : 'inherit'}">${esc(q.status)}${q.final ? ' · ' + esc(q.final) : ''}</td><td>${esc(q.day)}</td></tr>`).join('') + '</tbody>' : '';
 }
 let grading = false;
 let gradeJob = null;
