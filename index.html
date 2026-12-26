@@ -223,7 +223,17 @@ nav a{flex:none;text-decoration:none;color:var(--ink);padding:8px 14px;border-ra
 nav a:hover{border-color:var(--mint)}
 nav a[aria-current=page]{background:var(--mint);color:#0b1a14;border-color:var(--mint)}
 main [data-v]{display:none}
-body[data-view=ask] main [data-v=ask],body[data-view=online] main [data-v=online],body[data-view=find] main [data-v=find],body[data-view=build] main [data-v=build],body[data-view=tools] main [data-v=tools],body[data-view=record] main [data-v=record],body[data-view=bets] main [data-v=bets],body[data-view=accounts] main [data-v=accounts],body[data-view=stocks] main [data-v=stocks],body[data-view=deals] main [data-v=deals],body[data-view=books] main [data-v=books]{display:block}
+
+.savedn{display:inline-block;min-width:16px;padding:0 5px;margin-left:5px;border-radius:9px;background:#e8b04b;color:#111;font-size:11px;font-weight:700;line-height:16px;text-align:center}
+.svbtn{font-size:12px;padding:4px 10px;border-radius:8px;margin:8px 6px 0 0;cursor:pointer}
+.svitem{border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+.svitem.played{opacity:.7}
+.svitem summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.svitem summary::-webkit-details-marker{display:none}
+.svtext{white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;margin:10px 0 4px;line-height:1.45;max-height:none}
+.svacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.svacts button,.svacts a{font-size:12px;padding:5px 10px;border-radius:8px}
+body[data-view=ask] main [data-v=ask],body[data-view=saved] main [data-v=saved],body[data-view=online] main [data-v=online],body[data-view=find] main [data-v=find],body[data-view=build] main [data-v=build],body[data-view=tools] main [data-v=tools],body[data-view=record] main [data-v=record],body[data-view=bets] main [data-v=bets],body[data-view=accounts] main [data-v=accounts],body[data-view=stocks] main [data-v=stocks],body[data-view=deals] main [data-v=deals],body[data-view=books] main [data-v=books]{display:block}
 body[data-view=ask] main #chat{display:flex}
 body:not([data-view=ask]) main #chat{display:none}
 body:not([data-view=ask]) main{grid-template-columns:minmax(0,1fr)}
@@ -680,7 +690,7 @@ section{background:
   <div class="vault" aria-label="Your tracked profit"><div><b id="vprofit">$0</b><span>Tracked profit</span></div><div><b id="vhour" style="color:var(--sun)">$0</b><span>Per hour</span></div><div class="goalbar" id="goalbox"><span id="goaltxt">Set a monthly goal under My record</span><div class="tr"><i id="goalfill" style="width:0"></i></div></div></div>
 </div></header>
 <nav aria-label="Screens"><div class="wrap" id="nav">
-  <a href="#ask" data-v="ask">Ask</a><a href="#find" data-v="find">Find money</a><a href="#bets" data-v="bets">Sports bets</a><a href="#stocks" data-v="stocks">Stocks</a><a href="#deals" data-v="deals">Cars and homes</a><a href="#books" data-v="books">Books</a><a href="#online" data-v="online">Earn online</a><a href="#accounts" data-v="accounts">Accounts</a><a href="#build" data-v="build">Build and sell</a><a href="#tools" data-v="tools">Tools</a><a href="#record" data-v="record">My record</a>
+  <a href="#ask" data-v="ask">Ask</a><a href="#saved" data-v="saved" id="nav-saved">Saved<span id="saved-n" class="savedn" hidden></span></a><a href="#find" data-v="find">Find money</a><a href="#bets" data-v="bets">Sports bets</a><a href="#stocks" data-v="stocks">Stocks</a><a href="#deals" data-v="deals">Cars and homes</a><a href="#books" data-v="books">Books</a><a href="#online" data-v="online">Earn online</a><a href="#accounts" data-v="accounts">Accounts</a><a href="#build" data-v="build">Build and sell</a><a href="#tools" data-v="tools">Tools</a><a href="#record" data-v="record">My record</a>
 </div></nav>
 
 <main>
@@ -960,6 +970,13 @@ section{background:
     <div class="row" style="margin:12px 0"><button class="go" id="acctnext" type="button">What should I open next?</button>
       <label class="small">Show <select id="acctf"><option value="all">Everything</option></select></label></div>
     <div id="accts"></div>
+  </section>
+  <section id="savedsec" data-v="saved" aria-label="Saved plays and plans">
+    <h2 style="margin:0 0 4px">Saved plays and plans</h2>
+    <p class="small" style="margin:0 0 10px">Tap <b>Save</b> under any answer, section answer or bet slip. Everything here stays on this device. Copy, share to Messages, tick what you played.</p>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px"><input id="saved-find" type="search" placeholder="Search saved" aria-label="Search saved" style="flex:1 1 180px">
+      <button type="button" id="saved-copyall">Copy all</button><button type="button" id="saved-shareall">Share all</button></div>
+    <div id="saved-list"></div>
   </section>
   <section id="betsec" data-v="bets" aria-label="Sports bets">
     <div id="sdroot">
@@ -1609,7 +1626,7 @@ async function findOpps(what, label) {
 }
 
 /* ---------------- screens ---------------- */
-const VIEWS = ['ask', 'find', 'bets', 'stocks', 'deals', 'books', 'online', 'accounts', 'build', 'tools', 'record'];
+const VIEWS = ['ask', 'saved', 'find', 'bets', 'stocks', 'deals', 'books', 'online', 'accounts', 'build', 'tools', 'record'];
 function showView() {
   const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : (store.get('view', 'ask'));
   document.body.dataset.view = v; store.set('view', v);
@@ -2479,6 +2496,7 @@ const _askFlow = ask; ask = async function (text, again) {
    any area or station"). Every station gets a short "How to use this" with three plain steps, and one box at the top
    takes what he wants in his own words and opens the station that does it, already asking. No extra AI call to route. */
 const HOWTO = {
+  saved: ['Tap Save under any answer, section answer or bet slip.', 'Open Saved in the menu. Tap an item to read it all, then select or tap Copy.', 'Tap Share to send it in Messages. Tick Played when you place it.'],
   find: ['Pick what kind of money you want, or leave it on all.', 'Tap Find them. The desk searches live offers for you.', 'Open a card, tap its first link, and tick each step as you do it.'],
   bets: ['Pick a sport or type the game you care about.', 'Read the odds and the chance each side wins. Nothing is certain.', 'Only bet what you can lose. Log the result in My record.'],
   stocks: ['Type a company or ticker, like AAPL.', 'Read what the desk found, with its sources.', 'Nothing here buys or sells. Use your own brokerage if you decide to.'],
@@ -3892,5 +3910,114 @@ window.__ajReady = true;
   check();
 }
 </script>
+<script>
+/* ---------------- SAVED PLAYS AND PLANS (26 Dec, Joshua: "a place ... to save suggested plays or plans and share
+   in messages and allow scroll and copy and paste. Make sure the menu is easy to see and access and fully
+   functional"). A Save button on every answer, every section answer and the bet slip; one Saved screen, second
+   in the menu, where each item can be read in full, selected, copied, shared to Messages, ticked as played,
+   renamed or deleted. Kept on this device. Self-contained: it reaches nothing defined inside another script
+   block (needsSearch, 25 Dec), and it never uses prompt() or confirm(), which AJ's desktop window answers by
+   itself without showing anything. ---------------- */
+(function () {
+  const K = 'md-saved', APP = 'https://ajai-assistant.github.io/money-desk/';
+  const $ = i => document.getElementById(i);
+  const load = () => { try { const v = JSON.parse(localStorage.getItem(K) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
+  const keep = L => { try { localStorage.setItem(K, JSON.stringify(L.slice(0, 300))); return true; } catch (e) { note('This device is out of space: delete a few saved items, then save again.'); return false; } };
+  const fmt = t => { const d = new Date(t); return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ', ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); };
+  const secName = el => { const s = el && el.closest('main [data-v]'); const v = s ? s.dataset.v : 'ask'; const a = document.querySelector('#nav a[data-v="' + v + '"]'); return a ? a.firstChild.textContent.trim() : v; };
+  function note(t) { let n = $('saved-note'); if (!n) { n = document.createElement('div'); n.id = 'saved-note'; n.setAttribute('role', 'status');
+      n.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:6000;max-width:min(520px,92vw);padding:10px 14px;border-radius:10px;background:#1d2433;color:#fff;border:1px solid rgba(255,255,255,.2);font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.4)';
+      document.body.appendChild(n); }
+    n.textContent = t; n.hidden = false; clearTimeout(note.t); note.t = setTimeout(() => { n.hidden = true; }, 3500); }
+  async function copy(t) {
+    try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+    try { const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;top:-1000px'; document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok; } catch (e) { return false; }
+  }
+  const asText = it => (it.title ? it.title + '\n' + it.section + ', ' + fmt(it.at) + '\n\n' : '') + it.text + (it.links && it.links.length ? '\n\nSources:\n' + it.links.join('\n') : '');
+  async function share(title, text) {
+    const body = text + '\n\nFrom the Money Desk: ' + APP;
+    if (navigator.share) { try { await navigator.share({ title, text: body }); return 'shared'; } catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; } }
+    const ok = await copy(body);
+    const sms = 'sms:?&body=' + encodeURIComponent(body.length > 1500 ? body.slice(0, 1500) + '…' : body);
+    let n = $('saved-sms'); if (!n) { n = document.createElement('a'); n.id = 'saved-sms'; n.className = 'betlink go'; n.textContent = 'Open Messages'; n.style.cssText = 'position:fixed;right:14px;bottom:70px;z-index:6001'; document.body.appendChild(n); }
+    n.href = sms; n.hidden = false; clearTimeout(share.t); share.t = setTimeout(() => { n.hidden = true; }, 8000);
+    note(ok ? 'Copied. Paste it anywhere, or tap Open Messages.' : 'Tap Open Messages to send it.');
+    return ok ? 'copied' : 'sms';
+  }
+  function save(o) {
+    const text = String(o.text || '').replace(/\n{3,}/g, '\n\n').trim(); if (!text) { note('Nothing to save yet: wait for the answer to finish.'); return null; }
+    const L = load(); if (L.some(x => x.text === text)) { note('Already saved.'); return null; }
+    const first = text.split('\n').map(x => x.replace(/^[\s#*_`>|•\d.-]+/, '').replace(/[*_`]/g, '').trim()).find(x => x.length > 3) || 'Saved';
+    const it = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), title: o.title || (first.length > 80 ? first.slice(0, 77) + '…' : first),
+      section: o.section || 'Ask', at: Date.now(), text: text.slice(0, 20000), links: (o.links || []).filter(u => /^https?:\/\//.test(u)).slice(0, 8), played: false };
+    L.unshift(it); if (!keep(L)) return null; draw(); note('Saved. Find it under Saved in the menu.'); return it;
+  }
+  function button(label, fn) { const b = document.createElement('button'); b.type = 'button'; b.className = 'svbtn'; b.textContent = label; b.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); fn(b); }); return b; }
+  // Text with its line breaks kept: a detached copy has no layout, so innerText would run the lines together.
+  const plain = el => { const c = el.cloneNode(true); c.querySelectorAll('.svbtn,button,.src,script,style').forEach(x => x.remove());
+    c.querySelectorAll('br').forEach(x => x.replaceWith('\n'));
+    c.querySelectorAll('li').forEach(x => x.prepend(x.parentElement && x.parentElement.tagName === 'OL' ? ([...x.parentElement.children].indexOf(x) + 1) + '. ' : '• '));
+    c.querySelectorAll('tr').forEach(x => { [...x.children].forEach((td, i) => { if (i) td.prepend(' | '); }); });
+    c.querySelectorAll('p,div,li,tr,h1,h2,h3,h4,h5,h6,pre,blockquote,table,ul,ol').forEach(x => x.append('\n'));
+    return (c.textContent || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim(); };
+  const linksOf = el => [...el.querySelectorAll('a[href^="http"]')].map(a => a.href).filter(u => !u.startsWith(APP));
+  function decorate(root) {
+    (root.querySelectorAll ? root : document).querySelectorAll('.msg.ai:not([data-sv])').forEach(m => {
+      m.dataset.sv = '1'; if (m.closest('#saved-list')) return;
+      m.appendChild(button('Save', b => { if (save({ text: plain(m), links: linksOf(m), section: secName(m) })) b.textContent = 'Saved'; }));
+    });
+    document.querySelectorAll('.inans .inhead:not([data-sv])').forEach(h => {
+      h.dataset.sv = '1';
+      h.appendChild(button('Save', b => { const box = h.closest('.inans'), body = box && box.querySelector('.inbody');
+        if (save({ text: body ? plain(body) : '', links: body ? linksOf(body) : [], section: secName(box) })) b.textContent = 'Saved'; }));
+    });
+    const pl = $('sd-place'); if (pl && !pl.dataset.sv) { pl.dataset.sv = '1';
+      pl.insertAdjacentElement('afterend', button('Save slip', b => { const S = window.mdSlip, L = S && S.legs ? S.legs.filter(l => l && l.leg) : [];
+        if (!L.length) { note('The slip is empty: add a leg first.'); return; }
+        const lines = L.map((l, i) => (i + 1) + '. ' + l.leg + (l.odds != null && l.odds !== '' ? ' (' + (Number(l.odds) > 0 ? '+' : '') + l.odds + ')' : '') + (l.game ? ', ' + l.game : '') + (l.book ? ', ' + l.book : ''));
+        if (save({ title: (L.length > 1 ? L.length + '-leg ticket' : 'Single') + ': ' + L.map(l => l.leg).join(' / ').slice(0, 70), text: lines.join('\n'), section: 'Sports bets' })) b.textContent = 'Saved'; })); }
+  }
+  function draw() {
+    const L = load(), n = $('saved-n'); if (n) { n.textContent = L.length; n.hidden = !L.length; }
+    const list = $('saved-list'); if (!list) return;
+    const q = ($('saved-find') && $('saved-find').value || '').toLowerCase().trim();
+    const shown = q ? L.filter(x => (x.title + ' ' + x.text + ' ' + x.section).toLowerCase().includes(q)) : L;
+    list.innerHTML = '';
+    if (!shown.length) { list.innerHTML = '<p class="small">' + (L.length ? 'Nothing matches that search.' : 'Nothing saved yet. Tap Save under any answer, section answer or bet slip.') + '</p>'; return; }
+    shown.forEach(it => {
+      const d = document.createElement('details'); d.className = 'svitem' + (it.played ? ' played' : ''); d.dataset.id = it.id;
+      const sm = document.createElement('summary'); const t = document.createElement('b'); t.textContent = (it.played ? '✓ ' : '') + it.title;
+      const m = document.createElement('span'); m.className = 'small'; m.textContent = it.section + ' · ' + fmt(it.at); sm.append(t, m); d.appendChild(sm);
+      const tx = document.createElement('div'); tx.className = 'svtext'; tx.textContent = it.text; d.appendChild(tx);
+      if (it.links && it.links.length) { const s = document.createElement('div'); s.className = 'src'; it.links.forEach(u => { const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 50); s.appendChild(a); }); d.appendChild(s); }
+      const acts = document.createElement('div'); acts.className = 'svacts';
+      const upd = f => { const A = load(), x = A.find(y => y.id === it.id); if (x) { f(x, A); keep(A); draw(); } };
+      acts.append(
+        button('Copy', async () => note((await copy(asText(it))) ? 'Copied.' : 'Select the text and copy it.')),
+        button('Share', () => share(it.title, asText(it))),
+        button(it.played ? 'Not played' : 'Played', () => upd(x => { x.played = !x.played; })),
+        button('Rename', () => { const inp = document.createElement('input'); inp.value = it.title; inp.setAttribute('aria-label', 'New name'); inp.style.cssText = 'flex:1 1 160px';
+          const ok = button('Done', () => upd(x => { x.title = inp.value.trim().slice(0, 120) || x.title; }));
+          inp.addEventListener('keydown', e => { if (e.key === 'Enter') ok.click(); if (e.key === 'Escape') draw(); });
+          acts.innerHTML = ''; acts.append(inp, ok); inp.focus(); inp.select(); }),
+        button('Delete', b => { if (b.dataset.arm) { const A = load().filter(y => y.id !== it.id); keep(A); draw(); note('Deleted.'); return; }
+          b.dataset.arm = '1'; b.textContent = 'Tap again to delete'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = 'Delete'; } }, 3000); }));
+      d.appendChild(acts); list.appendChild(d);
+    });
+  }
+  function boot() {
+    decorate(document); draw();
+    new MutationObserver(ms => { if (ms.some(m => m.addedNodes.length)) decorate(document); }).observe(document.body, { childList: true, subtree: true });
+    const f = $('saved-find'); if (f) f.addEventListener('input', draw);
+    const all = () => load().map(asText).join('\n\n— — —\n\n');
+    if ($('saved-copyall')) $('saved-copyall').addEventListener('click', async () => { const L = load(); if (!L.length) return note('Nothing saved yet.'); note((await copy(all())) ? 'Copied all ' + L.length + '.' : 'Could not copy.'); });
+    if ($('saved-shareall')) $('saved-shareall').addEventListener('click', () => { const L = load(); if (!L.length) return note('Nothing saved yet.'); share('My saved plays and plans', all()); });
+    addEventListener('storage', e => { if (e.key === K) draw(); });
+  }
+  window.mdSaved = { save, load, draw, share, copy };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
+
 </body>
 </html>
