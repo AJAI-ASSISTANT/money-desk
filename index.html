@@ -193,13 +193,13 @@
 <title>Money Desk</title>
 <meta name="claude:search" content="A money-making research desk with its own AI assistant that searches live for sign-up bonuses, promos, arbitrage, reselling flips, bank bonuses and savings rates, and shows the real maths of each, including why slots lose over time. Calculators for bonus value, arbitrage and free-bet stakes, slot outcomes, flips and compounding, plus a tracked record of every play. Deep plum vault look with mint accents, works on a phone.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Orbitron:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark;--bg:#120a1f;--card:#1c1230;--card2:#241840;--ink:#f3eefb;--dim:#b3a6cc;--line:#352857;--mint:#7df0c0;--coral:#ff7a6b;--sun:#ffd36b}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;
+body{margin:0;color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;
   background:radial-gradient(900px 500px at 80% -10%,rgba(125,240,192,.12),transparent 60%),radial-gradient(900px 600px at 0% 0%,rgba(160,110,255,.16),transparent 60%),var(--bg);background-attachment:scroll}
-h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.05;margin:0}
+h1,h2,h3{font-family:Outfit,"Plus Jakarta Sans",sans-serif;line-height:1.05;margin:0}
 pre,.scroll{overflow-x:auto}
 button,select,input,textarea{font:inherit;font-size:16px}
 button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;font-weight:600}
@@ -215,7 +215,7 @@ header .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:end;justify-c
 header h1{font-size:clamp(36px,6vw,54px);font-weight:800;letter-spacing:-.5px}
 header p{margin:6px 0 0;color:var(--dim);max-width:62ch;font-size:15px}
 .vault{display:flex;gap:14px;align-items:center;background:#0d0717;border:1px solid var(--line);border-radius:16px;padding:10px 16px}
-.vault b{display:block;font:800 28px/1 Sora,sans-serif;color:var(--mint);font-variant-numeric:tabular-nums}
+.vault b{display:block;font:800 28px/1 Outfit,sans-serif;color:var(--mint);font-variant-numeric:tabular-nums}
 .vault span{font-size:12px;color:var(--dim)}
 nav{position:sticky;top:0;z-index:5;background:rgba(18,10,31,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
@@ -276,7 +276,7 @@ section h2{font-size:24px;margin-bottom:10px}
 .msg{padding:12px 14px;border-radius:16px;max-width:92%;overflow-wrap:anywhere}
 .msg.me{align-self:flex-end;background:linear-gradient(135deg,#5b3fb0,#3f2a86)}
 .msg.ai{align-self:flex-start;background:#1f1536;border:1px solid var(--line)}
-.msg.ai::before{content:"DESK";display:block;font:700 11px Sora,sans-serif;color:var(--mint);letter-spacing:1px;margin-bottom:2px}
+.msg.ai::before{content:"DESK";display:block;font:700 11px Outfit,sans-serif;color:var(--mint);letter-spacing:1px;margin-bottom:2px}
 .msg ul{margin:6px 0;padding-inline-start:20px}
 .msg .src{margin-top:8px;font-size:13px;display:flex;flex-wrap:wrap;gap:6px 12px}
 #ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
@@ -287,8 +287,8 @@ section h2{font-size:24px;margin-bottom:10px}
 .opp h3{font-size:18px}
 .opp .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .opp .nums div{background:#0d0717;border-radius:10px;padding:6px;text-align:center;font-size:12px;color:var(--dim)}
-.opp .nums b{display:block;font:700 17px Sora,sans-serif;color:var(--ink)}
-.pill{display:inline-block;padding:1px 10px;border-radius:999px;font:700 12px Sora,sans-serif;letter-spacing:.3px}
+.opp .nums b{display:block;font:700 17px Outfit,sans-serif;color:var(--ink)}
+.pill{display:inline-block;padding:1px 10px;border-radius:999px;font:700 12px Outfit,sans-serif;letter-spacing:.3px}
 .r-low{background:rgba(125,240,192,.16);color:var(--mint)}.r-medium{background:rgba(255,211,107,.16);color:var(--sun)}.r-high{background:rgba(255,122,107,.18);color:var(--coral)}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .tabs button{min-height:40px;font-size:14px;border-radius:999px}
@@ -299,7 +299,7 @@ section h2{font-size:24px;margin-bottom:10px}
 .grid2 input,.grid2 select{width:100%}
 .res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
 .res div{background:#0d0717;border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;color:var(--dim)}
-.res b{display:block;font:800 24px/1.15 Sora,sans-serif;color:var(--ink)}
+.res b{display:block;font:800 24px/1.15 Outfit,sans-serif;color:var(--ink)}
 .res .good b{color:var(--mint)}.res .bad b{color:var(--coral)}
 .res .wide{grid-column:1/-1}
 .bars{display:grid;gap:4px;margin-top:8px}
@@ -309,10 +309,10 @@ section h2{font-size:24px;margin-bottom:10px}
 .ledger li{margin-bottom:8px}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
 .stats div{background:#0d0717;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px;color:var(--dim)}
-.stats b{display:block;font:800 24px/1.1 Sora,sans-serif;color:var(--mint)}
+.stats b{display:block;font:800 24px/1.1 Outfit,sans-serif;color:var(--mint)}
 .map{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr))}
 .map button{min-height:0;text-align:start;padding:10px 12px;display:flex;flex-direction:column;gap:3px;font-weight:500;background:#150d26}
-.map button b{font:700 15px Sora,sans-serif;color:var(--ink)}
+.map button b{font:700 15px Outfit,sans-serif;color:var(--ink)}
 .map button span{font-size:12px;color:var(--dim);font-weight:400}
 .map button em{font-style:normal;font-size:11px;font-weight:700;color:var(--mint)}
 .warn{background:#0d0717;border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:14px;color:var(--dim)}
@@ -335,8 +335,8 @@ body{background:
 header{position:relative;overflow:hidden;border-bottom:1px solid var(--mint);box-shadow:0 0 24px rgba(93,255,200,.2);background:linear-gradient(180deg,rgba(16,10,34,.95),rgba(6,4,14,.9))}
 header::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(93,255,200,.16),transparent);width:30%;animation:sweep 7s linear infinite}
 @keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(420%)}}
-header h1{font-family:Orbitron,Sora,sans-serif;font-weight:800;letter-spacing:3px;text-transform:uppercase;text-shadow:0 0 10px rgba(93,255,200,.75),0 0 30px rgba(166,107,255,.4)}
-section h2{font-family:Orbitron,Sora,sans-serif;font-weight:600;letter-spacing:2px;text-transform:uppercase;font-size:20px;color:var(--mint);text-shadow:0 0 12px rgba(93,255,200,.45)}
+header h1{font-family:Outfit,sans-serif;font-weight:800;letter-spacing:3px;text-transform:uppercase;text-shadow:0 0 10px rgba(93,255,200,.75),0 0 30px rgba(166,107,255,.4)}
+section h2{font-family:Outfit,sans-serif;font-weight:600;letter-spacing:2px;text-transform:uppercase;font-size:20px;color:var(--mint);text-shadow:0 0 12px rgba(93,255,200,.45)}
 section{background:
   linear-gradient(var(--mint),var(--mint)) top left/18px 2px no-repeat,linear-gradient(var(--mint),var(--mint)) top left/2px 18px no-repeat,
   linear-gradient(var(--violet),var(--violet)) bottom right/18px 2px no-repeat,linear-gradient(var(--violet),var(--violet)) bottom right/2px 18px no-repeat,
@@ -350,12 +350,12 @@ button.go:hover:not(:disabled){box-shadow:0 0 28px rgba(93,255,200,.65)}
 select,input,textarea{background:rgba(6,4,14,.85);border-color:rgba(166,107,255,.3)}
 input:focus,select:focus,textarea:focus{border-color:var(--mint);box-shadow:0 0 0 3px rgba(93,255,200,.15)}
 .vault{background:rgba(6,4,14,.85);border-color:rgba(93,255,200,.35);box-shadow:0 0 20px rgba(93,255,200,.15)}
-.vault b{font-family:Orbitron,Sora,sans-serif;text-shadow:0 0 12px currentColor}
+.vault b{font-family:Outfit,sans-serif;text-shadow:0 0 12px currentColor}
 nav{background:#07050f;border-bottom-color:rgba(166,107,255,.3);box-shadow:0 6px 18px rgba(0,0,0,.5)}
 nav a{border-color:rgba(166,107,255,.3)}
 nav a[aria-current=page]{background:linear-gradient(135deg,var(--mint),#36d1ff);color:#03140e;box-shadow:0 0 16px rgba(93,255,200,.55)}
 .msg.ai{background:rgba(20,12,40,.85);border-color:rgba(166,107,255,.3);border-left:3px solid var(--mint)}
-.msg.ai::before{content:"◆ DESK AI";font-family:Orbitron,sans-serif;font-size:10px;letter-spacing:2px;color:var(--mint)}
+.msg.ai::before{content:"◆ DESK AI";font-family:Outfit,sans-serif;font-size:10px;letter-spacing:2px;color:var(--mint)}
 .msg.me{background:linear-gradient(135deg,rgba(166,107,255,.45),rgba(54,209,255,.22))}
 .chips button{background:rgba(6,4,14,.8)}
 .chips button:hover{border-color:var(--violet);box-shadow:0 0 12px rgba(166,107,255,.45)}
@@ -373,7 +373,7 @@ a{color:var(--mint)}
 .acct input{grid-column:1/-1;min-height:36px;font-size:14px}
 .acct[data-st=verified],.acct[data-st=claimed]{border-color:rgba(93,255,200,.55);box-shadow:0 0 12px rgba(93,255,200,.15)}
 .acct[data-st=skip]{opacity:.55}
-.acctcat{margin:16px 0 8px;font-family:Orbitron,Sora,sans-serif;font-size:13px;letter-spacing:2px;color:var(--violet,#a66bff);text-transform:uppercase}
+.acctcat{margin:16px 0 8px;font-family:Outfit,sans-serif;font-size:13px;letter-spacing:2px;color:var(--violet,#a66bff);text-transform:uppercase}
 .kitlist{list-style:none;padding:0;margin:8px 0}.kitlist li{display:flex;gap:10px;align-items:flex-start;padding:6px 0}.kitlist input{min-height:22px;width:22px;flex:none;margin-top:2px}
 @media(max-width:600px){.acct{grid-template-columns:minmax(0,1fr)}.acct .ctl{justify-content:flex-start}}
 .healthbtn{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;width:44px;padding:0;border-radius:50%;font-weight:800;color:#4dffb0;border-color:rgba(77,255,176,.5);box-shadow:0 0 14px rgba(77,255,176,.35)}
@@ -403,7 +403,7 @@ h2{line-height:1.2}
   .stationbtn{font-size:12px;padding:0 12px}
 }
 .qt{width:100%;border-collapse:collapse;font-size:14px}.qt th{text-align:start;color:var(--dim);font-weight:500;padding:6px}.qt td{padding:8px 6px;border-top:1px solid var(--line);vertical-align:top}
-.qt .px{font:700 16px Orbitron,Sora,sans-serif}.qt .px .small{font:400 12px/1.4 Inter,sans-serif;margin-top:2px}.up{color:#5dffc8}.dn{color:#ff5e7e}.qt input{width:84px;min-height:34px;font-size:13px}.qt button{min-height:34px;padding:0 10px;font-size:13px}
+.qt .px{font:700 16px Outfit,sans-serif}.qt .px .small{font:400 12px/1.4 "Plus Jakarta Sans",sans-serif;margin-top:2px}.up{color:#5dffc8}.dn{color:#ff5e7e}.qt input{width:84px;min-height:34px;font-size:13px}.qt button{min-height:34px;padding:0 10px;font-size:13px}
 @media(max-width:600px){.qt,.qt tbody{display:block}.qt tr.qh{display:none}.qt tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px 12px;padding:12px 0;border-top:1px solid var(--line)}.qt td{border:0;padding:0}.qt td:nth-child(4),.qt td:nth-child(5){grid-column:1/-1}.qt td:nth-child(5){display:flex;gap:6px}.qt input{width:120px}}
 .qt tr.hit td{background:rgba(255,211,107,.08)}.sub{margin:18px 0 8px;font-size:15px;letter-spacing:1px;color:var(--violet,#a66bff);text-transform:uppercase}
 .sup{margin-top:8px;padding:8px 10px;border-left:3px solid #ffd166;background:rgba(255,209,102,.07);border-radius:8px;font-size:13px;line-height:1.45}.sup b{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#ffd166;margin-bottom:2px}
@@ -432,8 +432,8 @@ details.sub[open]{padding-bottom:12px}.calcpick{display:flex;gap:10px;align-item
   --hot:#ff5a3c;--win:light-dark(#0a7a4b,#4fd39a);--on-turf:#eef6f0}
 #sdroot{color-scheme:light}#sdroot{color-scheme:dark}
 #sdroot *{box-sizing:border-box;min-width:0}
-#sdroot{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-#sdroot h1,#sdroot h2,#sdroot h3{font-family:"Barlow Condensed",Inter,sans-serif;line-height:1.05;margin:0}
+#sdroot{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+#sdroot h1,#sdroot h2,#sdroot h3{font-family:Outfit,"Plus Jakarta Sans",sans-serif;line-height:1.05;margin:0}
 #sdroot button,#sdroot select,#sdroot input,#sdroot textarea{font:inherit;font-size:16px}
 #sdroot button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600}
 #sdroot button:focus-visible,#sdroot select:focus-visible,#sdroot input:focus-visible,#sdroot textarea:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
@@ -482,7 +482,7 @@ details.sub[open]{padding-bottom:12px}.calcpick{display:flex;gap:10px;align-item
 #sdroot .leg button{padding:0}
 #sdroot #sd-out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
 #sdroot #sd-out div{background:light-dark(#f0f5f1,#0b1f18);border-radius:10px;padding:10px}
-#sdroot #sd-out b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:28px;line-height:1.1}
+#sdroot #sd-out b{display:block;font-family:Outfit,sans-serif;font-size:28px;line-height:1.1}
 #sdroot #sd-out .edge b{color:var(--hot)}
 #sdroot #sd-out strong{font-weight:600}
 #sdroot .picks li{margin-bottom:6px}
@@ -504,10 +504,10 @@ details.sub[open]{padding-bottom:12px}.calcpick{display:flex;gap:10px;align-item
 #sdroot header .field{position:absolute;inset:0;opacity:.16;pointer-events:none}
 #sdroot header .wrap{position:relative;padding-bottom:16px}
 #sdroot header h1{color:#fff;text-shadow:0 0 24px rgba(255,209,102,.25)}
-#sdroot .board{display:flex;gap:10px;align-items:center;background:#020a07;border:1px solid #23493a;border-radius:12px;padding:8px 14px;font-family:"Barlow Condensed",sans-serif}
+#sdroot .board{display:flex;gap:10px;align-items:center;background:#020a07;border:1px solid #23493a;border-radius:12px;padding:8px 14px;font-family:Outfit,sans-serif}
 #sdroot .board b{font-size:30px;color:var(--gold);letter-spacing:1px;font-variant-numeric:tabular-nums}
 #sdroot .board span{font-size:13px;color:#9fb8ab}
-#sdroot .ticker{position:relative;background:#020a07;border-top:1px solid #23493a;overflow:hidden;white-space:nowrap;font-family:"Barlow Condensed",sans-serif;font-size:17px;height:34px;line-height:34px}
+#sdroot .ticker{position:relative;background:#020a07;border-top:1px solid #23493a;overflow:hidden;white-space:nowrap;font-family:Outfit,sans-serif;font-size:17px;height:34px;line-height:34px}
 #sdroot .ticker div{display:inline-block;padding-left:100%;animation:tick 60s linear infinite}
 #sdroot .ticker:hover div{animation-play-state:paused}
 #sdroot .ticker i{font-style:normal;margin-right:36px;color:#dfe9e3}#sdroot .ticker i b{color:var(--gold);font-weight:700}
@@ -515,7 +515,7 @@ details.sub[open]{padding-bottom:12px}.calcpick{display:flex;gap:10px;align-item
 #sdroot section{background:linear-gradient(180deg,#0e251c,#0a1c15);border-color:#1f4134;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 #sdroot section h2{color:#fff}
 #sdroot .msg.ai{background:#11291f;border-color:#24493a}
-#sdroot .msg.ai::before{content:"DESK";display:block;font:700 12px "Barlow Condensed",sans-serif;color:var(--gold);letter-spacing:1px;margin-bottom:2px}
+#sdroot .msg.ai::before{content:"DESK";display:block;font:700 12px Outfit,sans-serif;color:var(--gold);letter-spacing:1px;margin-bottom:2px}
 #sdroot .msg.me{background:linear-gradient(135deg,#1c6b4d,#13513a)}
 #sdroot .chips button{border-radius:999px;background:#0a1c15;border-color:#2a5545}
 #sdroot .chips button:hover{border-color:var(--gold);color:#fff}
@@ -523,8 +523,8 @@ details.sub[open]{padding-bottom:12px}.calcpick{display:flex;gap:10px;align-item
 #sdroot .game::after{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--win),var(--gold))}
 #sdroot .game h3{font-size:24px;color:#fff}
 #sdroot .game .ln div{background:#020a07;border:1px solid #1b3a2e}
-#sdroot .game .ln b{color:var(--gold);font-family:"Barlow Condensed",sans-serif;font-size:17px}
-#sdroot .pill{display:inline-block;padding:1px 9px;border-radius:999px;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.5px;background:#1d3b2f;color:#dfe9e3}
+#sdroot .game .ln b{color:var(--gold);font-family:Outfit,sans-serif;font-size:17px}
+#sdroot .pill{display:inline-block;padding:1px 9px;border-radius:999px;font:700 13px Outfit,sans-serif;letter-spacing:.5px;background:#1d3b2f;color:#dfe9e3}
 #sdroot .pill.live{background:#ff3b30;color:#fff;animation:pulse 1.6s ease-in-out infinite}
 #sdroot .pill.final{background:#3a3a3a}
 @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,59,48,0)}0%,100%{box-shadow:0 0 0 0 rgba(255,59,48,.6)}}
@@ -538,18 +538,18 @@ details.sub[open]{padding-bottom:12px}.calcpick{display:flex;gap:10px;align-item
 #sdroot #sd-out .small{color:#5a5240}
 #sdroot #sd-out .meter{grid-column:1/-1;background:#e0d6bb;height:12px;border-radius:999px;background:#e0d6bb;overflow:hidden;border:0!important;padding:0!important}
 #sdroot #sd-out .meter i{display:block;height:100%;border-radius:999px}
-#sdroot .tickethead{grid-column:1/-1;display:flex;justify-content:space-between;font:700 15px "Barlow Condensed",sans-serif;letter-spacing:1px;border-bottom:2px solid #16130b!important}
+#sdroot .tickethead{grid-column:1/-1;display:flex;justify-content:space-between;font:700 15px Outfit,sans-serif;letter-spacing:1px;border-bottom:2px solid #16130b!important}
 #sdroot .grid-books{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
 #sdroot .bk{background:#06140f;border:1px solid #23493a;border-radius:12px;padding:12px}
 #sdroot .bk h3{font-size:22px;color:#fff}
 #sdroot .bk table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
 #sdroot .bk th{font-weight:500;color:var(--dim);text-align:start;padding:3px 4px}
 #sdroot .bk td{padding:3px 4px;vertical-align:top}
-#sdroot .bk button.px{min-height:36px;padding:0 8px;font:700 16px "Barlow Condensed",sans-serif;background:#020a07;border-color:#1b3a2e;color:var(--gold);width:100%}
+#sdroot .bk button.px{min-height:36px;padding:0 8px;font:700 16px Outfit,sans-serif;background:#020a07;border-color:#1b3a2e;color:var(--gold);width:100%}
 #sdroot .bk details{margin-top:6px;font-size:13px}#sdroot .bk details table{font-size:13px}
 #sdroot #sd-recout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
 #sdroot #sd-recout>div{background:#020a07;border:1px solid #1b3a2e;border-radius:10px;padding:8px 10px}
-#sdroot #sd-recout b{display:block;font:700 26px/1.1 'Barlow Condensed',sans-serif;color:var(--gold)}
+#sdroot #sd-recout b{display:block;font:700 26px/1.1 Outfit,sans-serif;color:var(--gold)}
 #sdroot #sd-recout .small{grid-column:1/-1}
 #sdroot .stopall{position:fixed;right:16px;bottom:16px;z-index:50;background:var(--hot);border-color:var(--hot);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 #sdroot .stopone{min-height:36px;margin-top:6px;border-color:var(--hot);color:var(--hot);background:transparent}
@@ -589,8 +589,8 @@ body.stopen #sdroot{overflow:hidden}
 #sdroot header::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(54,243,255,.18),transparent);width:30%;animation:sweep 7s linear infinite}
 @keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(420%)}}
 #sdroot header .field{opacity:.08}
-#sdroot header h1{font-family:Orbitron,"Barlow Condensed",sans-serif;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#fff;text-shadow:0 0 10px rgba(54,243,255,.8),0 0 30px rgba(54,243,255,.35)}
-#sdroot h2{font-family:Orbitron,"Barlow Condensed",sans-serif;font-weight:600;letter-spacing:2px;text-transform:uppercase;font-size:20px}
+#sdroot header h1{font-family:Outfit,sans-serif;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:#fff;text-shadow:0 0 10px rgba(54,243,255,.8),0 0 30px rgba(54,243,255,.35)}
+#sdroot h2{font-family:Outfit,sans-serif;font-weight:600;letter-spacing:2px;text-transform:uppercase;font-size:20px}
 #sdroot section h2{color:var(--neon);text-shadow:0 0 12px rgba(54,243,255,.45)}
 #sdroot section{background:
   linear-gradient(var(--neon),var(--neon)) top left/18px 2px no-repeat,linear-gradient(var(--neon),var(--neon)) top left/2px 18px no-repeat,
@@ -606,12 +606,12 @@ body.stopen #sdroot{overflow:hidden}
 #sdroot input:focus,#sdroot select:focus,#sdroot textarea:focus{border-color:var(--neon);box-shadow:0 0 0 3px rgba(54,243,255,.15)}
 #sdroot button:focus-visible,#sdroot select:focus-visible,#sdroot input:focus-visible,#sdroot textarea:focus-visible{outline-color:var(--neon)}
 #sdroot .board,#sdroot .ticker{background:rgba(2,6,12,.9);border-color:rgba(54,243,255,.3)}
-#sdroot .board b{color:var(--neon);text-shadow:0 0 12px rgba(54,243,255,.7);font-family:Orbitron,sans-serif;font-size:24px}
+#sdroot .board b{color:var(--neon);text-shadow:0 0 12px rgba(54,243,255,.7);font-family:Outfit,sans-serif;font-size:24px}
 #sdroot .ticker{border-top:1px solid rgba(54,243,255,.3)}#sdroot .ticker i b{color:var(--neon)}
 #sdroot .lg button{border-color:rgba(54,243,255,.3)}
 #sdroot .lg button[aria-pressed=true]{background:var(--neon);color:#02131a;border-color:var(--neon);box-shadow:0 0 16px rgba(54,243,255,.6)}
 #sdroot .msg.ai{background:rgba(8,24,40,.85);border-color:rgba(54,243,255,.22);border-left:3px solid var(--neon)}
-#sdroot .msg.ai::before{content:"◆ DESK AI";color:var(--neon);font-family:Orbitron,sans-serif;font-size:10px;letter-spacing:2px}
+#sdroot .msg.ai::before{content:"◆ DESK AI";color:var(--neon);font-family:Outfit,sans-serif;font-size:10px;letter-spacing:2px}
 #sdroot .msg.me{background:linear-gradient(135deg,rgba(255,61,240,.28),rgba(54,243,255,.18));border-color:rgba(255,61,240,.35)}
 #sdroot .chips button{background:rgba(3,10,20,.8);border-color:rgba(54,243,255,.25)}
 #sdroot .chips button:hover{border-color:var(--mag);color:#fff;box-shadow:0 0 12px rgba(255,61,240,.4)}
@@ -620,7 +620,7 @@ body.stopen #sdroot{overflow:hidden}
 #sdroot .game .ln div,#sdroot .bk button.px,#sdroot #sd-recout>div,#sdroot .warn{background:rgba(2,6,12,.9);border-color:rgba(54,243,255,.18)}
 #sdroot .bk button.px{color:var(--gold)}
 #sdroot .bk button.px:hover:not(:disabled){color:#fff;border-color:var(--gold);box-shadow:0 0 12px rgba(255,209,102,.4)}
-#sdroot #sd-recout b{color:var(--neon);font-family:Orbitron,sans-serif;font-size:22px}
+#sdroot #sd-recout b{color:var(--neon);font-family:Outfit,sans-serif;font-size:22px}
 #sdroot .pill{background:rgba(54,243,255,.14);color:var(--neon)}
 #sdroot .pill.live{background:#ff2d55;color:#fff}
 #sdroot #sd-out{background:linear-gradient(160deg,rgba(14,40,64,.95),rgba(30,10,46,.95));color:var(--ink);border:1px solid rgba(54,243,255,.35);box-shadow:0 0 30px rgba(54,243,255,.18) inset}
@@ -630,15 +630,15 @@ body.stopen #sdroot{overflow:hidden}
 #sdroot #sd-out .small{color:var(--dim)}
 #sdroot #sd-out .meter{background:rgba(255,255,255,.08)}
 #sdroot #sd-out .meter i{box-shadow:0 0 12px currentColor}
-#sdroot .tickethead{color:var(--neon);font-family:Orbitron,sans-serif!important;font-size:11px!important;letter-spacing:2px!important;border-bottom:1px solid var(--neon)!important}
-#sdroot .stationbtn{background:linear-gradient(135deg,var(--neon),#7b5cff);color:#02131a;box-shadow:0 0 22px rgba(54,243,255,.55);font-family:Orbitron,sans-serif;font-size:13px;letter-spacing:1px;animation:glow 3s ease-in-out infinite}
+#sdroot .tickethead{color:var(--neon);font-family:Outfit,sans-serif!important;font-size:11px!important;letter-spacing:2px!important;border-bottom:1px solid var(--neon)!important}
+#sdroot .stationbtn{background:linear-gradient(135deg,var(--neon),#7b5cff);color:#02131a;box-shadow:0 0 22px rgba(54,243,255,.55);font-family:Outfit,sans-serif;font-size:13px;letter-spacing:1px;animation:glow 3s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 0 34px rgba(54,243,255,.85)}}
 #sdroot #sd-station{background:radial-gradient(1000px 500px at 50% -20%,rgba(54,243,255,.12),transparent 60%),#03060d}
 #sdroot .sthead h2{font-size:26px;color:var(--neon);text-shadow:0 0 14px rgba(54,243,255,.6)}
-#sdroot .sliprow{border-bottom-color:rgba(54,243,255,.15)}#sdroot .sliprow .pr{font-family:Orbitron,sans-serif;font-size:16px}
+#sdroot .sliprow{border-bottom-color:rgba(54,243,255,.15)}#sdroot .sliprow .pr{font-family:Outfit,sans-serif;font-size:16px}
 #sdroot .better{color:var(--win);text-shadow:0 0 10px rgba(77,255,176,.5)}#sdroot .worse{color:var(--hot)}
 #sdroot #sd-sliptot>div{background:rgba(54,243,255,.06);border:1px solid rgba(54,243,255,.18)}
-#sdroot #sd-sliptot>div>b{font-family:Orbitron,sans-serif;color:#fff;text-shadow:0 0 10px rgba(54,243,255,.5)}
+#sdroot #sd-sliptot>div>b{font-family:Outfit,sans-serif;color:#fff;text-shadow:0 0 10px rgba(54,243,255,.5)}
 #sdroot .bestbk{min-height:30px;padding:0 10px;margin-left:4px;color:var(--gold);border-color:var(--gold)}
 #sdroot .kelly{grid-column:1/-1;font-size:14px}#sdroot .kelly b{display:inline!important;font-size:16px!important}
 #sdroot a{color:var(--neon)}
@@ -699,6 +699,38 @@ section{background:
   linear-gradient(180deg,rgba(12,8,26,.66),rgba(4,3,12,.66)) !important}
 #sdroot{background:transparent !important}
 #sdroot #sd-station{background:var(--ajsky) center/cover no-repeat,#000 !important}
+/* ---------- ELEGANT TYPE + FULL MAC SCREEN (26 Dec, Joshua: "make the font all around clear but elegant not so ridged";
+   "allow money desk to fill my mac screen ... be smart and organized"; "anything with a plain backround gets orb view backround
+   without the orb"). One block, read last, so removing it restores the old look exactly. ---------- */
+:root{--md-head:Outfit,"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;--md-body:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+body,button,input,select,textarea{font-family:var(--md-body) !important;letter-spacing:.005em}
+body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-feature-settings:"tnum" 0}
+/* headings: soft, mixed case, no shouting caps or wide tracking */
+header h1,#sdroot header h1{font-family:var(--md-head) !important;font-weight:600 !important;letter-spacing:.01em !important;text-transform:none !important}
+section h2,#sdroot h2,h3{font-family:var(--md-head) !important;font-weight:500 !important;letter-spacing:.01em !important;text-transform:none !important}
+section h2,#sdroot h2{font-size:23px !important}
+.acctcat,.sub,details.sub>summary{font-family:var(--md-head) !important;letter-spacing:.02em !important;text-transform:none !important;font-weight:600 !important}
+/* every other place the squared display face was used (clock, totals, badges) */
+[style*="Orbitron"],[style*="Barlow"]{font-family:var(--md-head) !important}
+#sdroot *{font-family:inherit}
+#sdroot header h1,#sdroot h2,#sdroot .clock,#sdroot [class*="big"],.vault b,.vault strong{font-family:var(--md-head) !important}
+/* see-through over the stars: the bottom bar and the inner cards were painted solid */
+.dockbar,#sdroot .dockbar{background:linear-gradient(180deg,transparent,rgba(0,0,0,.28)) !important;border-top:0 !important}
+.msg.ai,.warn,.vault,#price,.res div,.stats div,.opp .nums div,#sdroot #sd-check{background:rgba(10,6,24,.5) !important;backdrop-filter:blur(2px)}
+/* a wide screen is used, not left empty: the page grows to 1880px, and what sits inside lays itself out in columns */
+@media (min-width:1360px){
+  .wrap,main,#sdroot main,#sdroot .sthead,#sdroot .stgrid,#sdroot #sd-stchat{max-width:min(1880px,100%) !important}
+  .wrap{padding:0 32px}main{padding-left:32px;padding-right:32px}
+  body[data-view=ask] main{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}
+  body[data-view=ask] main{grid-template-rows:auto 1fr}
+  body[data-view=ask] main #chat{grid-row:span 2}
+  #sdroot main{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) !important}
+  #sdroot .side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-content:start}
+  #sdroot .side>*{margin:0 !important}
+  #sdroot .side>:first-child{grid-column:1/-1}
+  nav .wrap,nav{justify-content:center}
+}
+@media (min-width:1700px){section h2,#sdroot h2{font-size:25px !important}}
 </style>
 <meta name="md-ability" content="every station shares one memory of the work, and every answer builds on it">
 <meta name="md-ability" content="Next step buttons under every answer carry the work to the station that does the next part">
