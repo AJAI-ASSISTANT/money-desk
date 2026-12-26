@@ -59,7 +59,7 @@
     let messages = typeof input === 'string' ? [{ role: 'user', content: input }] : input.map(m => ({ role: m.role, content: String(m.content) }));
     const quick = o.modelTier === 'quick', body = { model: quick ? QUICK : MODEL, max_tokens: 8000, messages };
     if (!quick) body.fallbacks = 'default';
-    if (o.webSearch) body.tools = [{ type: 'web_search_20260318', name: 'web_search', max_uses: 4 }];
+    if (o.webSearch) body.tools = [{ type: 'web_search_20260318', name: 'web_search', max_uses: 2 }];
     const headers = { 'content-type': 'application/json', 'x-api-key': key, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' };
     if (!quick) headers['anthropic-beta'] = 'server-side-fallback-2026-07-01';
     o.onText && o.onText({ text: o.webSearch ? 'Searching the web…' : 'Thinking…', delta: '' });
@@ -1242,6 +1242,13 @@ function nowLine() {
   return d.toLocaleString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' (viewer local time)';
 }
 let sample = null, canSearch = false, busy = false, history = [];
+/* SEARCH ONLY WHEN IT HELPS (25 Dec, Joshua: "try to always keep as fast to instant as possible"). A web search adds
+   several seconds, and most questions (how a parlay works, what to do with a bonus, budgeting) need none: the
+   desk's own live odds board, the brain and the maths answer them. Search runs when the question asks for
+   something that changes -- news, injuries, scores, today's prices, rates, schedules, weather. */
+const FRESH = /\b(today|tonight|tomorrow|yesterday|this (week|weekend|morning|afternoon|evening|month|year|season)|right now|now|current(ly)?|latest|live|news|injur\w*|questionable|doubtful|lineups?|starting|starters?|scores?|results?|final|standings|playoffs?|schedule|weather|wind|trade[ds]?|signed|released|suspend\w*|price of|stock|shares?|crypto|bitcoin|rates?|apr|mortgage|inflation|fed|2026|2027|who (is|are|won)|when (is|does|do)|odds (on|for)|line (on|for)|spread (on|for)|vs\.?|versus|@)\b/i;
+const needsSearch = q => FRESH.test(String(q || ''));
+try { window.mdNeedsSearch = needsSearch; } catch (e) {}   // read by the page checks
 
 /* ---------------- profile ---------------- */
 const PF = ['where', 'bank', 'hours', 'risk', 'skills'];
@@ -1476,7 +1483,7 @@ async function ask(text, again) {
   let heard = Date.now(); const quiet = deepOn() ? STALL_DEEP_MS : STALL_MS;
   const stall = setInterval(() => { if (Date.now() - heard > quiet && JOBS.has(job)) { job.stalled = true; job.c.abort(); } }, 5000); $('status').innerHTML = '<span class="spin"></span> Searching live sources…'; const h0 = heard; const hint = setTimeout(() => { if (heard === h0 && JOBS.has(job)) $('status').innerHTML = '<span class="spin"></span> Waiting for Claude. If a box asks to allow this page, press <b>Allow</b>. On a phone it can be at the bottom of the screen.'; }, 8000);
   try {
-    const r = await sample(input, { webSearch: canSearch, modelTier: deepOn() ? 'complex' : 'default', cache: false, signal: job.c.signal, onText: ({ text }) => { heard = Date.now(); live.innerHTML = render(splitPlays(text).body || 'Researching…'); $('log').scrollTop = $('log').scrollHeight; } });
+    const r = await sample(input, { webSearch: canSearch && needsSearch(text), modelTier: deepOn() ? 'complex' : 'default', cache: false, signal: job.c.signal, onText: ({ text }) => { heard = Date.now(); live.innerHTML = render(splitPlays(text).body || 'Researching…'); $('log').scrollTop = $('log').scrollHeight; } });
     live.remove();
     const { body, found } = splitPlays(r.text || '');
     addMsg('ai', body || 'No answer came back. Try again.', r.sources, found);
@@ -1812,7 +1819,7 @@ async function inAsk(text, sec, opts) {
   let heard = Date.now(); const dog = setInterval(() => { if (Date.now() - heard > (window.__mdStallMs || 75000) && JOBS.has(job)) { job.stalled = true; try { job.c.abort(); } catch (e) {} } }, 5000);
   const input = [{ role: 'user', content: SYSTEM() + '\n\n---\nConversation so far follows; answer the last message. The person asked this from the ' + (sec.getAttribute('aria-label') || sec.dataset.v) + ' section: answer it fully right here, with visuals where they help.' }, { role: 'assistant', content: 'Understood.' }, ...history.slice(-6), { role: 'user', content: text }];
   try {
-    const r = await sample(input, { webSearch: canSearch, modelTier: 'default', cache: false, signal: job.c.signal, onText: ({ text: t }) => { heard = Date.now(); body.innerHTML = render(splitPlays(t).body || 'Researching…'); } });
+    const r = await sample(input, { webSearch: canSearch && needsSearch(text), modelTier: 'default', cache: false, signal: job.c.signal, onText: ({ text: t }) => { heard = Date.now(); body.innerHTML = render(splitPlays(t).body || 'Researching…'); } });
     const { body: t, found } = splitPlays(r.text || '');
     if (!t && !(found || []).length) { const e = new Error('empty answer'); e.code = 'empty'; throw e; }
     body.innerHTML = render(t || 'No answer came back. Press it again.');
@@ -2698,7 +2705,7 @@ async function ask(text, again) {
   $('status').innerHTML = '<span class="spin"></span> Searching live sources…'; const h0 = heard; const hint = setTimeout(() => { if (heard === h0 && JOBS.has(job)) $('status').innerHTML = '<span class="spin"></span> Waiting for Claude. If a box asks to allow this page, press <b>Allow</b>. On a phone it can be at the bottom of the screen.'; }, 8000);
   try {
     const r = await sample(input, {
-      webSearch: canSearch, modelTier: deepOn() ? 'complex' : 'default', cache: false, signal: job.c.signal,
+      webSearch: canSearch && needsSearch(text), modelTier: deepOn() ? 'complex' : 'default', cache: false, signal: job.c.signal,
       onText: ({ text }) => { heard = Date.now(); live.innerHTML = render(splitLegs(text).body || 'Researching…'); $('log').scrollTop = $('log').scrollHeight; }
     });
     live.remove();
