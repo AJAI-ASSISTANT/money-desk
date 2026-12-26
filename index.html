@@ -65,10 +65,30 @@
     o.onText && o.onText({ text: o.webSearch ? 'Searching the web…' : 'Thinking…', delta: '' });
     let text = '', sources = [], truncated = false;
     for (let turn = 0; turn < 4; turn++) {
-      const send = viaRelay ? JSON.stringify({ messages: body.messages, webSearch: !!o.webSearch, tier: quick ? 'quick' : 'default' }) : JSON.stringify(body, (k, v) => k === '__plain' ? undefined : v);
+      const send = viaRelay ? JSON.stringify({ messages: body.messages, webSearch: !!o.webSearch, tier: quick ? 'quick' : 'default', stream: !!o.onText }) : JSON.stringify(body, (k, v) => k === '__plain' ? undefined : v);
       let r; try { r = await fetch(viaRelay ? RELAY : API, { method: 'POST', headers: viaRelay ? { 'content-type': 'application/json' } : headers, body: send, signal: o.signal }); }
       catch (e) { if (e && e.name === 'AbortError') throw e; throw err('network', 'No internet connection, or the assistant could not be reached. Check your connection and try again.'); }
-      let j = null; try { j = await r.json(); } catch (e) {}
+      let j = null;
+      // STREAMING (25 Dec): the free assistant sends words as they are written; show each one as it lands, then
+      // rebuild the same message the non-streamed path gets (text, citations, search results, pause_turn).
+      if (r.ok && /event-stream/.test(r.headers.get('content-type') || '')) {
+        const blocks = [], jsonBuf = {}; let stop = null, shown = text;
+        const rd = r.body.getReader(), dc = new TextDecoder(); let buf = '';
+        for (;;) { const { done, value } = await rd.read(); if (done) break; buf += dc.decode(value, { stream: true });
+          let i; while ((i = buf.indexOf('\n')) >= 0) { const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+            if (!line.startsWith('data:')) continue; let ev = null; try { ev = JSON.parse(line.slice(5)); } catch (e) { continue; }
+            if (ev.type === 'content_block_start') { blocks[ev.index] = Object.assign({}, ev.content_block); if (blocks[ev.index].type === 'text') blocks[ev.index].text = blocks[ev.index].text || ''; }
+            else if (ev.type === 'content_block_delta') { const b = blocks[ev.index], d = ev.delta || {}; if (!b) continue;
+              if (d.type === 'text_delta') { b.text += d.text; shown += d.text; const t = Date.now(); if (o.onText && t - (o.__lastPaint || 0) > 60) { o.__lastPaint = t; o.onText({ text: shown, delta: d.text }); } }   // about 16 redraws a second: smooth on a phone
+              else if (d.type === 'citations_delta') (b.citations = b.citations || []).push(d.citation);
+              else if (d.type === 'input_json_delta') jsonBuf[ev.index] = (jsonBuf[ev.index] || '') + d.partial_json;
+              else if (d.type === 'thinking_delta') b.thinking = (b.thinking || '') + d.thinking;
+              else if (d.type === 'signature_delta') b.signature = d.signature; }
+            else if (ev.type === 'content_block_stop') { if (jsonBuf[ev.index] != null && blocks[ev.index]) { try { blocks[ev.index].input = JSON.parse(jsonBuf[ev.index] || '{}'); } catch (e) { blocks[ev.index].input = {}; } } }
+            else if (ev.type === 'message_delta' && ev.delta) stop = ev.delta.stop_reason || stop;
+            else if (ev.type === 'error') throw err('busy', 'The assistant is busy right now. Try again in a minute.'); } }
+        j = { content: blocks.filter(Boolean), stop_reason: stop };
+      } else { try { j = await r.json(); } catch (e) {} }
       if (!r.ok) {
         const m = (j && j.error && j.error.message) || ('error ' + r.status);
         if (viaRelay) {
