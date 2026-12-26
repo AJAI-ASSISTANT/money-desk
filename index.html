@@ -243,6 +243,9 @@ main [data-v]{display:none}
 #mx-typing{font-size:12px;opacity:.75;min-height:16px}
 
 .savedn[hidden]{display:none}
+.mxcode{font-family:ui-monospace,Menlo,monospace;letter-spacing:.08em;font-weight:700;min-height:36px;padding:4px 10px;border-radius:10px;border:1px dashed rgba(232,176,75,.7);background:rgba(232,176,75,.12);color:inherit;cursor:pointer;-webkit-user-select:all;user-select:all}
+.mxcode.done{border-style:solid;border-color:#5dffc8;background:rgba(93,255,200,.15)}
+.mxlink summary{cursor:pointer;padding:6px 0}
 .savedn{display:inline-block;min-width:16px;padding:0 5px;margin-left:5px;border-radius:9px;background:#e8b04b;color:#111;font-size:11px;font-weight:700;line-height:16px;text-align:center}
 .svbtn{font-size:12px;padding:4px 10px;border-radius:8px;margin:8px 6px 0 0;cursor:pointer}
 .svitem{border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:10px 12px;margin:0 0 10px}
@@ -4078,12 +4081,18 @@ window.__ajReady = true;
   const APP = 'https://ajai-assistant.github.io/money-desk/';
   const $ = i => document.getElementById(i), app = $('mx-app'); if (!app) return;
   const ls = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-  let key = ls.get('md-chat-key', ''); if (!/^[A-Za-z0-9_-]{32}$/.test(key)) { const a = new Uint8Array(24); crypto.getRandomValues(a); key = btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '').slice(0, 32); ls.set('md-chat-key', key); }
+  let key = ls.get('md-chat-key', ''); if (!/^[A-Za-z0-9_-]{24,64}$/.test(key)) { const a = new Uint8Array(24); crypto.getRandomValues(a); key = btoa(String.fromCharCode(...a)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '').slice(0, 32); ls.set('md-chat-key', key); }
   let name = ls.get('md-chat-name', ''), chats = [], open = null, msgs = [], read = ls.get('md-chat-read', {}), ws = null, wsOk = false, down = false, typingT = 0, lastTyping = 0;
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const when = t => { const d = new Date(t), now = new Date(); const tm = d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); return d.toDateString() === now.toDateString() ? tm : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ', ' + tm; };
   const note = t => { if (window.mdSaved) { try { const n = document.getElementById('saved-note'); } catch (e) {} } let n = $('saved-note'); if (!n) { n = document.createElement('div'); n.id = 'saved-note'; n.setAttribute('role', 'status'); n.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:6000;max-width:min(520px,92vw);padding:10px 14px;border-radius:10px;background:#1d2433;color:#fff;border:1px solid rgba(255,255,255,.2);font-size:14px'; document.body.appendChild(n); } n.textContent = t; n.hidden = false; clearTimeout(note.t); note.t = setTimeout(() => { n.hidden = true; }, 3500); };
+  /* INSIDE AJ (26 Dec, Joshua: "whatever is here in aj should have full access"): AJ keeps ONE profile for all of
+     its screens -- the desktop, the phone AJ app, and AJ's own voice -- so it is one person, not one per screen. */
+  const saveId = () => { if (window.__ajDesk) fetch('/desk/api/chatid', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key, name }) }).catch(() => {}); };
+  const idReady = !window.__ajDesk ? Promise.resolve() : fetch('/desk/api/chatid', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).then(j => {
+    if (j && /^[A-Za-z0-9_-]{24,64}$/.test(j.key || '')) { key = j.key; ls.set('md-chat-key', key); if (j.name) { name = j.name; ls.set('md-chat-name', name); } } else saveId(); }).catch(() => {});
   async function api(op, body) {
+    await idReady;
     let r; try { r = await fetch(RELAY + 'chat/' + op, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ key, name }, body || {})) }); }
     catch (e) { down = true; throw Object.assign(new Error('Messages could not be reached: no internet, or this copy of the desk cannot reach them.'), { code: 'MD-CHAT-NET' }); }
     down = false; let j = {}; try { j = await r.json(); } catch (e) {}
@@ -4148,6 +4157,9 @@ window.__ajReady = true;
     h += '<div class="mxrow"><input id="mx-gname" maxlength="40" placeholder="New group name, like Sunday crew"><button type="button" id="mx-new" class="go">New group</button></div>';
     h += '<div class="mxrow"><input id="mx-code" maxlength="14" placeholder="Invite code, like 7KQ2M9XHTP" value="' + esc(draw.code || '') + '"><button type="button" id="mx-join">Join</button></div>';
     h += '<div class="mxrow"><button type="button" id="mx-alerts">' + (ls.get('md-chat-push', '') ? 'Phone alerts are on · Turn off' : 'Get phone alerts when the app is closed') + '</button></div>';
+    h += '<details class="mxlink"><summary>Use this name on another device</summary><p class="small" style="margin:6px 0">One name for you everywhere: the same groups, owner role and unread messages on your phone, computer and AJ. Never add your name twice.</p>'
+      + '<div class="mxrow"><button type="button" id="mx-linkmake">Make a link code</button><span id="mx-linkout"></span></div>'
+      + '<div class="mxrow"><input id="mx-linkcode" maxlength="12" placeholder="Got a link code? Type it here" autocomplete="off"><button type="button" id="mx-linkuse">Use it</button></div></details>';
     h += '<div id="mx-list">' + (chats.length ? '' : '<p class="small">No chats yet. Make a group and send the invite, or join with a code someone sent you.</p>') + '</div>';
     app.innerHTML = h;
     const list = $('mx-list');
@@ -4155,8 +4167,13 @@ window.__ajReady = true;
       b.innerHTML = '<span><b>' + esc(c.kind === 'dm' ? c.name + ' (private)' : c.name) + '</b><span class="small">' + (c.kind === 'dm' ? 'Private chat' : c.members.length + ' people: ' + esc(c.members.map(m => m.name + (m.owner ? ' (owner)' : '')).join(', ').slice(0, 90))) + '</span></span>' + (unread(c) ? '<span class="mxbadge">new</span>' : '');
       b.onclick = () => openChat(c); list.appendChild(b); });
     $('mx-alerts').onclick = () => alerts(!ls.get('md-chat-push', ''));
-    $('mx-savename').onclick = async () => { const v = $('mx-name').value.trim().slice(0, 30); if (!v) return note('Type your name first.'); name = v; ls.set('md-chat-name', name); note('Saved. People see you as ' + name + '.'); if (chats.length) api('rename', { gid: chats[0].gid }).catch(() => {}); };
-    const needName = () => { const v = $('mx-name').value.trim(); if (v && v !== name) { name = v.slice(0, 30); ls.set('md-chat-name', name); } if (!name) { note('Type your name first, so people know who you are.'); $('mx-name').focus(); return true; } return false; };
+    $('mx-linkmake').onclick = async () => { if (!name) return note('Type your name first, so people know who you are.'); try { const j = await api('linkmake', {}); $('mx-linkout').innerHTML = codeBtn(j.code, 'link code') + ' <span class="small">On the other device, open Messages, then Use this name on another device, and type it within 10 minutes.</span>'; } catch (e) { note(e.message + (e.code ? ' Code ' + e.code + '.' : '')); } };
+    $('mx-linkuse').onclick = async e => { const b = e.target, v = $('mx-linkcode').value.trim(); if (!v) return note('Type the link code from your other device.');
+      if (chats.length && !b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Tap again: switch this device to that name'; return; }
+      try { const j = await api('linkuse', { code: v }); key = j.key; ls.set('md-chat-key', key); if (j.name) { name = j.name; ls.set('md-chat-name', name); } saveId(); read = {}; ls.set('md-chat-read', read);
+        try { if (ws) ws.close(); } catch (x) {} chats = []; await refresh(); draw(); note('Linked. This device is ' + (name || 'you') + ' now, with the same groups.'); } catch (x) { b.textContent = 'Use it'; delete b.dataset.arm; note(x.message + (x.code ? ' Code ' + x.code + '.' : '')); } };
+    $('mx-savename').onclick = async () => { const v = $('mx-name').value.trim().slice(0, 30); if (!v) return note('Type your name first.'); name = v; ls.set('md-chat-name', name); saveId(); note('Saved. People see you as ' + name + '.'); if (chats.length) api('rename', { gid: chats[0].gid }).catch(() => {}); };
+    const needName = () => { const v = $('mx-name').value.trim(); if (v && v !== name) { name = v.slice(0, 30); ls.set('md-chat-name', name); saveId(); } if (!name) { note('Type your name first, so people know who you are.'); $('mx-name').focus(); return true; } return false; };
     $('mx-new').onclick = async () => { if (needName()) return; try { const j = await api('create', { group: $('mx-gname').value.trim() }); chats.push(j.group); openChat(j.group); note('Group made. Tap Copy invite and send it.'); } catch (e) { note(e.message + ' Code ' + e.code + '.'); } };
     $('mx-join').onclick = async () => { if (needName()) return; try { const j = await api('join', { code: $('mx-code').value }); draw.code = ''; await refresh(); openChat(j.group); note('You joined ' + j.group.name + '.'); } catch (e) { note(e.message + ' Code ' + e.code + '.'); } };
   }
@@ -4199,7 +4216,7 @@ window.__ajReady = true;
   }
   function thread() {
     const c = open; const inv = c.kind !== 'dm' ? APP + '#join=' + c.code : '';
-    app.innerHTML = '<div class="mxrow"><button type="button" id="mx-back">‹ Inbox</button><b style="flex:1">' + esc(c.kind === 'dm' ? c.name + ' (private)' : c.name) + '</b><button type="button" id="mx-people">People</button></div>'
+    app.innerHTML = '<div class="mxrow"><button type="button" id="mx-back">‹ Inbox</button><b style="flex:1">' + esc(c.kind === 'dm' ? c.name + ' (private)' : c.name) + '</b>' + (c.kind !== 'dm' && c.code ? codeBtn(c.code, 'invite code') : '') + '<button type="button" id="mx-people">People</button></div>'
       + '<div id="mx-panel" hidden></div><div class="mxthread" id="mx-thread" aria-live="polite"></div><div id="mx-typing"></div>'
       + '<div class="mxrow" style="align-items:flex-end"><textarea id="mx-text" rows="2" maxlength="2000" placeholder="Message" style="flex:1 1 200px;resize:vertical"></textarea><button type="button" id="mx-send" class="go">Send</button></div>'
       + '<div class="mxrow"><button type="button" id="mx-shareplay">Share a saved play</button>' + (inv ? '<button type="button" id="mx-invite">Copy invite</button>' : '') + '</div><div id="mx-pick"></div>';
@@ -4214,16 +4231,28 @@ window.__ajReady = true;
     $('mx-people').onclick = () => { const p = $('mx-panel'); p.hidden = !p.hidden; if (!p.hidden) people(c); };
     renderMsgs();
   }
+  /* Every code is a button: one tap copies it (26 Dec, Joshua: "allow for any invite codes to be a button that once
+     pressed its copied"). The clipboard API first; the old select-and-copy where it is missing (older phones, and
+     AJ's desktop app). */
+  async function copyText(t) {
+    try { await navigator.clipboard.writeText(t); return true; } catch (e) {}
+    try { const a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(a); a.select(); a.setSelectionRange(0, t.length); const ok = document.execCommand('copy'); a.remove(); return ok; } catch (e) { return false; }
+  }
+  const codeBtn = (code, what) => '<button type="button" class="mxcode" data-copy="' + esc(code) + '" aria-label="Copy ' + esc(what || 'code') + ' ' + esc(code) + '">' + esc(code) + '</button>';
+  app.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('.mxcode'); if (!b) return; e.preventDefault();
+    const ok = await copyText(b.dataset.copy); const was = b.dataset.copy; b.textContent = ok ? 'Copied' : was; b.classList.toggle('done', ok); if (!ok) note('Copy did not work here. Press and hold the code to select it.');
+    clearTimeout(b._t); b._t = setTimeout(() => { b.textContent = was; b.classList.remove('done'); }, 1500); });
   async function shareInvite(c) { const t = 'Join my group "' + c.name + '" on the Money Desk: ' + APP + '#join=' + c.code + '\nOr open Messages and type the code ' + c.code + '.';
     if (navigator.share) { try { await navigator.share({ title: 'Money Desk group', text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
-    try { await navigator.clipboard.writeText(t); note('Invite copied. Paste it in a text to the people you want.'); } catch (e) { note('Invite code: ' + c.code); } }
+    if (await copyText(t)) note('Invite copied. Paste it in a text to the people you want.'); else note('Invite code: ' + c.code); }
   function people(c) {
     const p = $('mx-panel');
     p.innerHTML = '<div class="small" style="margin:4px 0">' + c.members.map(m => '<div class="mxrow" style="margin:4px 0"><span style="flex:1">' + esc(m.name) + (m.owner ? ' <span class="mxbadge">owner</span>' : '') + (m.me ? ' (you)' : '') + '</span>'
-      + (!m.me && c.kind !== 'dm' ? '<button type="button" data-dm="' + m.n + '">Message privately</button>' : '') + (c.mine && !m.me && c.kind !== 'dm' ? '<button type="button" data-rm="' + m.n + '">Remove</button>' : '') + '</div>').join('')
-      + (c.kind !== 'dm' ? '<div class="mxrow">Invite code <b class="mxtext">' + esc(c.code) + '</b>' + (c.mine ? '<button type="button" id="mx-newcode">New code</button>' : '') + '</div>' : '') + '<button type="button" id="mx-leave">Leave this chat</button></div>';
+      + (!m.me && c.kind !== 'dm' ? '<button type="button" data-dm="' + m.n + '">Message privately</button>' : '') + (c.mine && !m.me && c.kind !== 'dm' ? '<button type="button" data-own="' + m.n + '">Make owner</button><button type="button" data-rm="' + m.n + '">Remove</button>' : '') + '</div>').join('')
+      + (c.kind !== 'dm' ? '<div class="mxrow">Invite code ' + codeBtn(c.code, 'invite code') + (c.mine ? '<button type="button" id="mx-newcode">New code</button>' : '') + '</div>' : '') + '<button type="button" id="mx-leave">Leave this chat</button></div>';
     p.querySelectorAll('[data-dm]').forEach(b => b.onclick = async () => { try { const j = await api('dm', { gid: c.gid, n: Number(b.dataset.dm) }); await refresh(); openChat(j.group); } catch (e) { note(e.message + ' Code ' + e.code + '.'); } });
     p.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Tap again to remove'; return; } try { const j = await api('remove', { gid: c.gid, n: Number(b.dataset.rm) }); Object.assign(c, j.group); people(c); note('Removed. The invite code changed, so they cannot rejoin with the old one.'); } catch (e) { note(e.message); } });
+    p.querySelectorAll('[data-own]').forEach(b => b.onclick = async () => { if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Tap again to make owner'; return; } try { const j = await api('owner', { gid: c.gid, n: Number(b.dataset.own) }); Object.assign(c, j.group); people(c); note('Done. They are the owner now.'); } catch (e) { note(e.message); } });
     if ($('mx-newcode')) $('mx-newcode').onclick = async () => { try { const j = await api('newcode', { gid: c.gid }); Object.assign(c, j.group); people(c); note('New invite code made. The old one no longer works.'); } catch (e) { note(e.message); } };
     $('mx-leave').onclick = async e => { const b = e.target; if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Tap again to leave'; return; } try { await api('leave', { gid: c.gid }); open = null; await refresh(); draw(); note('You left the chat.'); } catch (x) { note(x.message); } };
   }
@@ -4252,7 +4281,7 @@ window.__ajReady = true;
   // an invite link opens Messages with the code filled in
   const m = /#join=([A-Za-z0-9-]{10,14})/.exec(location.hash); if (m) { draw.code = m[1].toUpperCase(); try { window.history.replaceState(null, '', '#messages'); } catch (x) {} setTimeout(() => window.dispatchEvent(new HashChangeEvent('hashchange')), 0); }
   addEventListener('hashchange', () => { if (document.body.dataset.view === 'messages') { if (open) pull(); else { refresh(); draw(); } } });
-  draw(); refresh(); live();
+  idReady.then(() => { draw(); refresh(); live(); });
 })();
 </script>
 
