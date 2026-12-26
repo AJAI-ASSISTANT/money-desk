@@ -226,6 +226,7 @@ main [data-v]{display:none}
 
 #mx-app{display:flex;flex-direction:column;gap:10px}
 .mxrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mxline{display:flex;gap:6px;align-items:stretch}.mxline .mxchat{flex:1;min-width:0}.mxdel{flex:0 0 auto;font-size:13px}.mxdel.arm{background:#7a1f2b;color:#fff;border-color:#c0394d}
 .mxrow input{flex:1 1 160px}
 .mxchat{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:inherit;cursor:pointer}
 .mxchat b{display:block}
@@ -723,7 +724,7 @@ section{background:
     <div class="chips" id="chips"></div>
     <div id="log" aria-live="polite"></div>
     <form id="ask">
-      <textarea id="q" placeholder="I have $500 and 10 hours this week. What makes the most money with the least risk?" aria-label="Your question"></textarea>
+      <textarea id="q" autocomplete="off" placeholder="I have $500 and 10 hours this week. What makes the most money with the least risk?" aria-label="Your question"></textarea>
       <div class="row" style="flex-wrap:nowrap"><button id="mic" type="button" hidden aria-label="Speak your question">Speak</button><label class="deep" title="Deep research: slower, the most thorough model"><input type="checkbox" id="deep"> Deep</label><button class="go" id="send" type="submit">Send</button></div>
     </form>
     <div class="row" style="justify-content:space-between;margin-top:6px"><p class="small" id="status" style="margin:0">The desk searches live every time you ask.</p><button id="newchat" type="button" style="min-height:36px">New chat</button></div>
@@ -739,7 +740,7 @@ section{background:
         <label>Hours a week<input id="hours" type="number" min="0" value="10"></label>
         <label>Risk I accept<select id="risk"><option value="low">Low: close to certain</option><option value="medium">Medium</option><option value="high">High: speculative</option></select></label>
       </div>
-      <label class="small" style="display:block;margin-top:8px">Skills, things I own or already do<textarea id="skills" style="width:100%;height:64px;margin-top:4px" placeholder="Event production, sports cards, music, video editing"></textarea></label>
+      <label class="small" style="display:block;margin-top:8px">Skills, things I own or already do<textarea id="skills" autocomplete="off" style="width:100%;height:64px;margin-top:4px" placeholder="Event production, sports cards, music, video editing"></textarea></label>
       <p class="small">The desk tailors every answer to this. Kept on this device.</p>
     </section>
     <div class="warn"><b style="color:var(--ink)">Honest by design.</b> No app can guarantee profit. Slots and table games lose over time by design; the desk will show you the maths. Gamble only where legal, 21+, and never with money you need. Help: 1-800-GAMBLER.</div>
@@ -770,7 +771,7 @@ section{background:
       <label>Style<select id="bstyle"><option>Elegant</option><option>Bold</option><option>Clean and minimal</option><option>Playful</option><option>Luxury</option><option>Modern tech</option></select></label>
       <label>Colours (optional)<input id="bcol" placeholder="black and gold"></label>
     </div>
-    <label class="small" style="display:block;margin-top:8px">Details: what they do, what to include<textarea id="bdet" style="width:100%;height:80px;margin-top:4px" placeholder="Family bakery in Queens. Custom cakes, weekend brunch, open 7-7, call 718-555-0100, order online."></textarea></label>
+    <label class="small" style="display:block;margin-top:8px">Details: what they do, what to include<textarea id="bdet" autocomplete="off" style="width:100%;height:80px;margin-top:4px" placeholder="Family bakery in Queens. Custom cakes, weekend brunch, open 7-7, call 718-555-0100, order online."></textarea></label>
     <div class="opp" id="price" style="margin-top:10px"></div>
     <div class="row" style="margin-top:10px"><button class="go" id="bgo" type="button">Make it</button><button id="bwhere" type="button">Where can I sell this?</button></div>
     <p class="small" id="bstat"></p>
@@ -919,7 +920,7 @@ section{background:
     <div class="row" style="justify-content:space-between"><h2>Vehicles and property</h2><b class="small" id="dcount"></b></div>
     <p class="small">Buy low, sell or rent for more. Every number is your own math, so you know the profit before you spend a dollar. The desk finds and checks deals with live search; you buy and sell through the sites and people yourself.</p>
     <h3 class="sub">Analyze a listing</h3>
-    <textarea id="dl" rows="3" placeholder="Paste a listing or describe it: 2016 Honda Civic EX, 98k miles, clean title, $8,500, Tampa" aria-label="Listing" style="width:100%"></textarea>
+    <textarea id="dl" autocomplete="off" rows="3" placeholder="Paste a listing or describe it: 2016 Honda Civic EX, 98k miles, clean title, $8,500, Tampa" aria-label="Listing" style="width:100%"></textarea>
     <div class="row" style="margin-top:8px"><button class="go" id="dlgo" type="button">Is it a deal?</button></div>
     <div class="chips" id="dchips" style="margin-top:10px"></div>
     <h3 class="sub">Vehicle flip</h3>
@@ -945,7 +946,7 @@ section{background:
     <div class="row" style="margin-top:8px"><input id="bkq" placeholder="A title, author, genre or ISBN" aria-label="Book search" style="flex:1;min-width:200px"><button class="go" id="bkqgo" type="button">Look it up</button></div>
     <div id="bkcatnote" class="small" aria-live="polite"></div><div id="bkcat" class="bkcat"></div>
     <h3 class="sub">Resell check</h3>
-    <textarea id="bkr" rows="2" placeholder="ISBN or title, edition and condition: 9780134685991, Effective Java 3rd ed, used good, $4 at a thrift store" aria-label="Book to resell" style="width:100%"></textarea>
+    <textarea id="bkr" autocomplete="off" rows="2" placeholder="ISBN or title, edition and condition: 9780134685991, Effective Java 3rd ed, used good, $4 at a thrift store" aria-label="Book to resell" style="width:100%"></textarea>
     <div class="row" style="margin-top:8px"><button class="go" id="bkrgo" type="button">What can I sell it for?</button></div>
     <div class="chips" id="bkchips" style="margin-top:10px"></div>
     <h3 class="sub">Book flip profit</h3>
@@ -982,7 +983,7 @@ section{background:
     <h3 class="sub">Every way to earn online</h3>
     <div class="chips" id="onways"></div>
     <h3 class="sub">Is this offer a scam?</h3>
-    <textarea id="onscam" rows="3" placeholder="Paste a job, sponsor email, course or 'make money' offer you were sent" aria-label="Offer to check" style="width:100%"></textarea>
+    <textarea id="onscam" autocomplete="off" rows="3" placeholder="Paste a job, sponsor email, course or 'make money' offer you were sent" aria-label="Offer to check" style="width:100%"></textarea>
     <div class="row" style="margin-top:8px"><button class="go" id="onscamgo" type="button">Check it</button></div>
     <h3 class="sub">Where to go</h3>
     <div id="onlinks" class="small"></div>
@@ -1025,7 +1026,7 @@ section{background:
     <div class="chips" id="sd-chips"></div>
     <div id="sd-log" aria-live="polite"></div>
     <form id="sd-ask">
-      <textarea id="sd-q" placeholder="Build me a 3-leg NBA parlay for tonight, avoid injured stars" aria-label="Your question"></textarea>
+      <textarea id="sd-q" autocomplete="off" placeholder="Build me a 3-leg NBA parlay for tonight, avoid injured stars" aria-label="Your question"></textarea>
       <div class="row" style="flex-wrap:nowrap"><button id="sd-mic" type="button" hidden aria-label="Speak your question">Speak</button><label class="deep" title="Deep research: slower, the most thorough model"><input type="checkbox" id="sd-deep"> Deep</label><button class="go" id="sd-send" type="submit">Send</button></div>
     </form>
     <p class="small" id="sd-status">The assistant searches the web live each time you ask.</p>
@@ -3935,8 +3936,7 @@ window.__ajReady = true;
     const set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
     const box = () => $('q') || $('sd-q');
     // keep unsent text across a tab the phone closed in the background
-    document.addEventListener('input', e => { if (e.target && (e.target.id === 'q' || e.target.id === 'sd-q')) set(D, { id: e.target.id, v: String(e.target.value).slice(0, 4000) }); }, true);
-    const d0 = get(D); if (d0 && $(d0.id) && !$(d0.id).value) $(d0.id).value = d0.v;
+    try { localStorage.removeItem(D); } catch (e) {}   // 26 Dec: every box's draft is kept by the drafts script at the end of the page, which also clears it once sent
     document.addEventListener('click', e => {
       const a = e.target && e.target.closest && e.target.closest('a[href^="http"]'); if (!a) return;
       let host = ''; try { host = new URL(a.href).hostname.replace(/^www\./, ''); } catch (x) {} if (!host || host === location.hostname) return;
@@ -4201,6 +4201,8 @@ window.__ajReady = true;
         if (!watching) { badge(); if (document.body.dataset.view === 'messages' && !open) draw(); if (!m.me) banner(c || { gid: m.gid, name: 'Messages' }, m.name, m.text); } }
       if (m.type === 'typing' && open && open.gid === m.gid) { const t = $('mx-typing'); if (t) { t.textContent = m.name + ' is typing…'; clearTimeout(typingT); typingT = setTimeout(() => { t.textContent = ''; }, 3500); } }
       if (m.type === 'seen' && open && open.gid === m.gid) pull(true);
+      if (m.type === 'gone') { const was = open && open.gid === m.gid; chats = chats.filter(x => x.gid !== m.gid); if (was) { open = null; note('That chat was deleted.'); }
+        if (was || (document.body.dataset.view === 'messages' && !open)) draw(); badge(); }
     };
     ws.onclose = () => { wsOk = false; live.wait = Math.min((live.wait || 1000) * 2, 30000); setTimeout(live, live.wait); };
     ws.onerror = () => { try { ws.close(); } catch (e) {} };
@@ -4226,7 +4228,10 @@ window.__ajReady = true;
     const list = $('mx-list');
     chats.slice().sort((a, b) => b.last - a.last).forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mxchat';
       b.innerHTML = '<span><b>' + esc(c.kind === 'dm' ? c.name + ' (private)' : c.name) + '</b><span class="small">' + (c.kind === 'dm' ? 'Private chat' : c.members.length + ' people: ' + esc(c.members.map(m => m.name + (m.owner ? ' (owner)' : '')).join(', ').slice(0, 90))) + '</span></span>' + (unread(c) ? '<span class="mxbadge">new</span>' : '');
-      b.onclick = () => openChat(c); list.appendChild(b); });
+      b.onclick = () => openChat(c);
+      const row = document.createElement('div'); row.className = 'mxline'; const x = document.createElement('button'); x.type = 'button'; x.className = 'mxdel';
+      const del = c.mine || c.kind === 'dm', what = del ? 'Delete' : 'Leave'; x.textContent = what; x.title = del ? 'Delete this chat for everyone' : 'Leave this chat';
+      x.onclick = () => gone(c, x, what); row.append(b, x); list.appendChild(row); });
     $('mx-alerts').onclick = () => alerts(!ls.get('md-chat-push', ''));
     openList();
     $('mx-linkmake').onclick = async () => { if (!name) return note('Type your name first, so people know who you are.'); try { const j = await api('linkmake', {}); $('mx-linkout').innerHTML = codeBtn(j.code, 'link code') + ' <span class="small">On the other device, open Messages, then Use this name on another device, and type it within 10 minutes.</span>'; } catch (e) { note(e.message + (e.code ? ' Code ' + e.code + '.' : '')); } };
@@ -4293,7 +4298,7 @@ window.__ajReady = true;
     app.innerHTML = '<div class="mxrow"><button type="button" id="mx-back">‹ Inbox</button><b style="flex:1">' + esc(c.kind === 'dm' ? c.name + ' (private)' : c.name) + '</b>' + (c.kind !== 'dm' && c.code ? codeBtn(c.code, 'invite code') : '') + '<button type="button" id="mx-people">People</button></div>'
       + (c.open ? '<p class="small mxopen" style="margin:2px 0">Open group: anyone on the Money Desk can join. ' + (c.history ? 'Newcomers can read earlier messages.' : 'Newcomers see only messages from after they join.') + '</p>' : '')
       + '<div id="mx-panel" hidden></div><div class="mxthread" id="mx-thread" aria-live="polite"></div><div id="mx-typing"></div>'
-      + '<div class="mxrow" style="align-items:flex-end"><textarea id="mx-text" rows="2" maxlength="2000" placeholder="Message" style="flex:1 1 200px;resize:vertical"></textarea><button type="button" id="mx-send" class="go">Send</button></div>'
+      + '<div class="mxrow" style="align-items:flex-end"><textarea id="mx-text" autocomplete="off" rows="2" maxlength="2000" placeholder="Message" style="flex:1 1 200px;resize:vertical"></textarea><button type="button" id="mx-send" class="go">Send</button></div>'
       + '<div class="mxrow"><button type="button" id="mx-shareplay">Share a saved play</button>' + (inv ? '<button type="button" id="mx-invite">Copy invite</button>' : '') + '</div><div id="mx-pick"></div>';
     $('mx-back').onclick = () => { open = null; refresh(); draw(); };
     const send = async () => { const t = $('mx-text').value.trim(); if (!t) return; if (!name) { open = null; draw(); return note('Add your name first.'); }
@@ -4321,13 +4326,19 @@ window.__ajReady = true;
   async function shareInvite(c) { const t = 'Join my group "' + c.name + '" on the Money Desk: ' + APP + '#join=' + c.code + '\nOr open Messages and type the code ' + c.code + '.';
     if (navigator.share) { try { await navigator.share({ title: 'Money Desk group', text: t }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
     if (await copyText(t)) note('Invite copied. Paste it in a text to the people you want.'); else note('Invite code: ' + c.code); }
+  // One place that deletes or leaves a chat, from the inbox row or the People panel. Two taps, so a slip cannot do it.
+  async function gone(c, b, what) {
+    if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = what === 'Delete' ? 'Tap again: delete for everyone' : 'Tap again to leave'; b.classList.add('arm'); setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = what; b.classList.remove('arm'); } }, 5000); return; }
+    try { await api(what === 'Delete' ? 'delete' : 'leave', { gid: c.gid }); chats = chats.filter(x => x.gid !== c.gid); open = null; await refresh(); draw(); badge(); note(what === 'Delete' ? 'Deleted for everyone.' : 'You left the chat.'); }
+    catch (x) { note(x.message + (x.code ? ' Code ' + x.code + '.' : '')); }
+  }
   function people(c) {
     const p = $('mx-panel');
     p.innerHTML = '<div class="small" style="margin:4px 0">' + c.members.map(m => '<div class="mxrow" style="margin:4px 0"><span style="flex:1">' + esc(m.name) + (m.owner ? ' <span class="mxbadge">owner</span>' : '') + (m.me ? ' (you)' : '') + '</span>'
       + (!m.me && c.kind !== 'dm' ? '<button type="button" data-dm="' + m.n + '">Message privately</button>' : '') + (c.mine && !m.me && c.kind !== 'dm' ? '<button type="button" data-own="' + m.n + '">Make owner</button><button type="button" data-rm="' + m.n + '">Remove</button><button type="button" data-blk="' + m.n + '">Block</button>' : '') + '</div>').join('')
       + (c.kind !== 'dm' ? '<div class="mxrow">Invite code ' + codeBtn(c.code, 'invite code') + (c.mine ? '<button type="button" id="mx-newcode">New code</button>' : '') + '</div>' : '')
       + (c.mine && c.kind !== 'dm' ? '<div class="mxrow"><label class="small"><input type="checkbox" id="mx-open"' + (c.open ? ' checked' : '') + '> Open: listed for everyone on the Money Desk to join</label></div><div class="mxrow"><label class="small"><input type="checkbox" id="mx-hist"' + (c.history ? ' checked' : '') + (c.open ? '' : ' disabled') + '> Newcomers can read earlier messages</label></div>' : '')
-      + '<button type="button" id="mx-leave">Leave this chat</button></div>';
+      + '<button type="button" id="mx-leave">Leave this chat</button>' + (c.mine || c.kind === 'dm' ? '<button type="button" id="mx-delete" class="mxdel">Delete</button>' : '') + '</div>';
     p.querySelectorAll('[data-dm]').forEach(b => b.onclick = async () => { try { const j = await api('dm', { gid: c.gid, n: Number(b.dataset.dm) }); await refresh(); openChat(j.group); } catch (e) { note(e.message + ' Code ' + e.code + '.'); } });
     p.querySelectorAll('[data-rm]').forEach(b => b.onclick = async () => { if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Tap again to remove'; return; } try { const j = await api('remove', { gid: c.gid, n: Number(b.dataset.rm) }); Object.assign(c, j.group); people(c); note('Removed. The invite code changed, so they cannot rejoin with the old one.'); } catch (e) { note(e.message); } });
     p.querySelectorAll('[data-own]').forEach(b => b.onclick = async () => { if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Tap again to make owner'; return; } try { const j = await api('owner', { gid: c.gid, n: Number(b.dataset.own) }); Object.assign(c, j.group); people(c); note('Done. They are the owner now.'); } catch (e) { note(e.message); } });
@@ -4335,7 +4346,8 @@ window.__ajReady = true;
     const setOpen = async () => { try { const j = await api('setopen', { gid: c.gid, open: $('mx-open').checked, history: $('mx-open').checked && $('mx-hist').checked }); Object.assign(c, j.group); thread(); renderMsgs(); people(c); $('mx-panel').hidden = false; note(c.open ? 'Open: anyone on the Money Desk can find and join this group.' : 'Private: only people with the invite can join. It is off the open list.'); } catch (e) { note(e.message); } };
     if ($('mx-open')) { $('mx-open').onchange = setOpen; $('mx-hist').onchange = setOpen; }
     if ($('mx-newcode')) $('mx-newcode').onclick = async () => { try { const j = await api('newcode', { gid: c.gid }); Object.assign(c, j.group); people(c); note('New invite code made. The old one no longer works.'); } catch (e) { note(e.message); } };
-    $('mx-leave').onclick = async e => { const b = e.target; if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = 'Tap again to leave'; return; } try { await api('leave', { gid: c.gid }); open = null; await refresh(); draw(); note('You left the chat.'); } catch (x) { note(x.message); } };
+    $('mx-leave').onclick = e => gone(c, e.target, 'Leave');
+    if ($('mx-delete')) $('mx-delete').onclick = e => gone(c, e.target, 'Delete');
   }
   function renderMsgs() {
     const box = $('mx-thread'); if (!box || !open) return; const atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
@@ -4367,5 +4379,25 @@ window.__ajReady = true;
 })();
 </script>
 
+<script>
+/* NOTHING HE TYPES IS LOST (26 Dec, Joshua: "always keep prior unsent written messages in the text box so i cant
+   lose my train of thought"). Every typing box keeps its unsent text on this device through a reload, a restart of
+   AJ or a closed tab; it clears when the text is sent. A box drawn again (a chat reopened) gets its draft back. */
+(function () {
+  const IDS = ['q', 'sd-q', 'mx-text', 'bdet', 'bkr', 'dl', 'onscam', 'skills'], K = id => 'md-draft:' + id, seen = new WeakSet();
+  const get = id => { try { return localStorage.getItem(K(id)) || ''; } catch (e) { return ''; } };
+  const put = (id, v) => { try { if (v) localStorage.setItem(K(id), v.slice(0, 20000)); else localStorage.removeItem(K(id)); } catch (e) {} };
+  function sweep() {
+    IDS.forEach(id => { const el = document.getElementById(id); if (!el) return;
+      if (!seen.has(el)) { seen.add(el); const d = get(id); if (d && !el.value) { el.value = d; try { el.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} }
+        el.addEventListener('input', () => put(id, el.value)); return; }
+      if ((el.value || '') !== get(id)) put(id, el.value || '');   // sent (cleared by the page) or changed without an input event
+    });
+  }
+  sweep(); setInterval(sweep, 1000);
+  addEventListener('pagehide', sweep); document.addEventListener('visibilitychange', sweep);
+  window.mdDrafts = { sweep, get };
+})();
+</script>
 </body>
 </html>
