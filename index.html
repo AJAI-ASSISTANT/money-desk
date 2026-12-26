@@ -239,6 +239,7 @@ main [data-v]{display:none}
 .mxbadge{font-size:10px;padding:1px 6px;border-radius:8px;background:#e8b04b;color:#111;margin-left:4px;font-weight:700}
 #mx-banner{position:fixed;left:50%;top:8px;transform:translate(-50%,-140%);transition:transform .25s ease;z-index:7000;width:min(520px,94vw);padding:12px 14px;border-radius:14px;background:#1d2433;color:#fff;border:1px solid rgba(255,255,255,.22);box-shadow:0 10px 30px rgba(0,0,0,.5);cursor:pointer;touch-action:none}
 #mx-banner.on{transform:translate(-50%,0)}
+#mx-banner{padding-right:46px}#mx-banner .mxx{position:absolute;top:6px;right:6px;min-width:36px;min-height:36px;padding:0;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,.25);color:#fff;font-size:16px;cursor:pointer}
 #mx-typing{font-size:12px;opacity:.75;min-height:16px}
 
 .savedn[hidden]{display:none}
@@ -4106,8 +4107,11 @@ window.__ajReady = true;
     let b = $('mx-banner'); if (!b) { b = document.createElement('div'); b.id = 'mx-banner'; b.setAttribute('role', 'alert'); document.body.appendChild(b);
       let x0 = 0, y0 = 0; b.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
       b.addEventListener('touchmove', e => { const dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0; if (dy < -30 || Math.abs(dx) > 50) { b.classList.remove('on'); b.dataset.swiped = '1'; } }, { passive: true });
-      b.addEventListener('click', () => { if (b.dataset.swiped) { delete b.dataset.swiped; return; } b.classList.remove('on'); const c = chats.find(x => x.gid === b.dataset.gid); go(); if (c) openChat(c); }); }
-    b.dataset.gid = c.gid; b.innerHTML = '<div style="font-size:12px;opacity:.8">' + esc(c.kind === 'dm' ? 'Private message' : c.name) + ' · tap to open, swipe to dismiss</div><b>' + esc(who) + '</b>: ' + esc(text);
+      let mx = null; b.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') mx = [e.clientX, e.clientY]; });
+      addEventListener('pointermove', e => { if (!mx) return; const dx = e.clientX - mx[0], dy = e.clientY - mx[1]; if (dy < -30 || Math.abs(dx) > 50) { b.classList.remove('on'); b.dataset.swiped = '1'; mx = null; } });
+      addEventListener('pointerup', () => { mx = null; });
+      b.addEventListener('click', e => { if (e.target.closest && e.target.closest('.mxx')) { e.stopPropagation(); b.classList.remove('on'); return; } if (b.dataset.swiped) { delete b.dataset.swiped; return; } b.classList.remove('on'); const c = chats.find(x => x.gid === b.dataset.gid); go(); if (c) openChat(c); }); }
+    b.dataset.gid = c.gid; b.innerHTML = '<div style="font-size:12px;opacity:.8">' + esc(c.kind === 'dm' ? 'Private message' : c.name) + ' · tap to open, swipe to dismiss</div><b>' + esc(who) + '</b>: ' + esc(text) + '<button type="button" class="mxx" aria-label="Dismiss">✕</button>';
     b.classList.add('on'); clearTimeout(banner.t); banner.t = setTimeout(() => b.classList.remove('on'), 6000);
     try { if (navigator.vibrate) navigator.vibrate(40); } catch (e) {}
   }
@@ -4143,17 +4147,44 @@ window.__ajReady = true;
     if (err) h += '<p class="small" style="color:#ffb4a8">' + esc(err.message) + ' Code ' + esc(err.code || 'MD-CHAT') + '.' + (err.code === 'MD-CHAT-NET' ? ' <a href="' + APP + '#messages" target="_blank" rel="noopener">Open messages in the Money Desk app</a>' : '') + '</p>';
     h += '<div class="mxrow"><input id="mx-gname" maxlength="40" placeholder="New group name, like Sunday crew"><button type="button" id="mx-new" class="go">New group</button></div>';
     h += '<div class="mxrow"><input id="mx-code" maxlength="14" placeholder="Invite code, like 7KQ2M9XHTP" value="' + esc(draw.code || '') + '"><button type="button" id="mx-join">Join</button></div>';
+    h += '<div class="mxrow"><button type="button" id="mx-alerts">' + (ls.get('md-chat-push', '') ? 'Phone alerts are on · Turn off' : 'Get phone alerts when the app is closed') + '</button></div>';
     h += '<div id="mx-list">' + (chats.length ? '' : '<p class="small">No chats yet. Make a group and send the invite, or join with a code someone sent you.</p>') + '</div>';
     app.innerHTML = h;
     const list = $('mx-list');
     chats.slice().sort((a, b) => b.last - a.last).forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mxchat';
       b.innerHTML = '<span><b>' + esc(c.kind === 'dm' ? c.name + ' (private)' : c.name) + '</b><span class="small">' + (c.kind === 'dm' ? 'Private chat' : c.members.length + ' people: ' + esc(c.members.map(m => m.name + (m.owner ? ' (owner)' : '')).join(', ').slice(0, 90))) + '</span></span>' + (unread(c) ? '<span class="mxbadge">new</span>' : '');
       b.onclick = () => openChat(c); list.appendChild(b); });
+    $('mx-alerts').onclick = () => alerts(!ls.get('md-chat-push', ''));
     $('mx-savename').onclick = async () => { const v = $('mx-name').value.trim().slice(0, 30); if (!v) return note('Type your name first.'); name = v; ls.set('md-chat-name', name); note('Saved. People see you as ' + name + '.'); if (chats.length) api('rename', { gid: chats[0].gid }).catch(() => {}); };
     const needName = () => { const v = $('mx-name').value.trim(); if (v && v !== name) { name = v.slice(0, 30); ls.set('md-chat-name', name); } if (!name) { note('Type your name first, so people know who you are.'); $('mx-name').focus(); return true; } return false; };
     $('mx-new').onclick = async () => { if (needName()) return; try { const j = await api('create', { group: $('mx-gname').value.trim() }); chats.push(j.group); openChat(j.group); note('Group made. Tap Copy invite and send it.'); } catch (e) { note(e.message + ' Code ' + e.code + '.'); } };
     $('mx-join').onclick = async () => { if (needName()) return; try { const j = await api('join', { code: $('mx-code').value }); draw.code = ''; await refresh(); openChat(j.group); note('You joined ' + j.group.name + '.'); } catch (e) { note(e.message + ' Code ' + e.code + '.'); } };
   }
+  /* ---- ALERTS WHEN THE APP IS CLOSED (Web Push). The alert says only "New message": no text leaves the engine.
+     iPhone allows it only for the app added to the Home Screen, so it says exactly that instead of failing. ---- */
+  const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && location.protocol === 'https:' && location.origin === new URL(APP).origin;
+  async function alerts(on) {
+    if (!pushOk()) {
+      const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const home = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+      return note(location.origin !== new URL(APP).origin ? 'Phone alerts work in the Money Desk app itself. Open ' + APP + '#messages and turn them on there.'
+        : ios && !home ? 'On iPhone: tap Share, then Add to Home Screen. Open the Money Desk from that icon and turn alerts on there.'
+        : 'This browser cannot send alerts when it is closed. You still get the banner at the top while the app is open.');
+    }
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      if (!on) { const sub = await reg.pushManager.getSubscription(); if (sub) { await api('pushoff', { sub: sub.toJSON() }).catch(() => {}); await sub.unsubscribe(); } ls.set('md-chat-push', ''); draw(); return note('Phone alerts are off. Banners still show while the app is open.'); }
+      if (!name) return note('Type your name first, so people know who you are.');
+      const perm = await Notification.requestPermission();
+      if (perm !== 'granted') return note(perm === 'denied' ? 'Alerts are blocked for this site. Allow notifications for it in your phone or browser settings, then try again.' : 'Alerts were not turned on.');
+      const k = (await api('vapid', {})).key, raw = atob(k.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - k.length % 4) % 4));
+      const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from(raw, ch => ch.charCodeAt(0)) });
+      await api('pushsub', { sub: sub.toJSON() }); ls.set('md-chat-push', '1'); draw();
+      note('Phone alerts are on. When the app is closed you get "New message"; tap it to open Messages.');
+    } catch (e) { note('Alerts could not be turned on: ' + (e.message || e) + ' Code ' + (e.code && /^MD/.test(e.code) ? e.code : 'MD-CHAT-PUSH') + '.'); }
+  }
+  // keep the engine's copy current (a browser can renew its address)
+  setTimeout(async () => { try { if (ls.get('md-chat-push', '') && pushOk() && Notification.permission === 'granted') { const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); if (sub) api('pushsub', { sub: sub.toJSON() }).catch(() => {}); } } catch (e) {} }, 4000);
   async function openChat(c) { open = c; msgs = []; thread(); await pull(); }
   async function pull(quiet) {
     if (!open) return; const c = open;
