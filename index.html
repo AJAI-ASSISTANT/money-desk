@@ -3047,8 +3047,27 @@ function quoteHtml(L) {
   return `<div class="bq"><div>Best single book for this ticket: <b>${esc(q.best.book)} ${amer(q.best.D)}</b>${q.next ? ` <span class="small">(next: ${esc(q.next.book)} ${amer(q.next.D)})</span>` : ''}</div>
     <div class="small">${pays}. Each stake is lost in full if any leg misses.${q.missing ? ` ${q.missing} leg${q.missing > 1 ? 's are' : ' is'} not in the feed (props or other leagues): check the slip.` : ''} Prices read ${agoTxt(oddsDoc.read_at)}; confirm on the slip.${size}</div></div>`;
 }
-// the slip: the same quote under the ticket
-{ const _calc = calc; calc = function () { _calc(); try { drawLocks(); } catch (e) {} try { const h = quoteHtml(legs); if (h) $('out').insertAdjacentHTML('beforeend', h); } catch (e) {} }; }
+/* YOUR BOOK, SIDE BY SIDE (24 Dec, Joshua: "panel that shows the selected betting platform layout side by side the
+   built parlays from the desk with the chat below"). Sportsbooks refuse to be shown inside another page, and their
+   logos are theirs, so this is the honest version: the ticket as your chosen book prices it, leg by leg, next to
+   the desk's best price across every book. Two columns on a wide screen, stacked on a phone, chat below. */
+function bookSlipHtml(L) {
+  L = (L || []).filter(l => l && l.leg); if (!L.length || !oddsDoc || typeof BOOKS === 'undefined') return '';
+  const name = BOOKS[book] ? BOOKS[book][0] : ''; if (!name) return '';
+  const stake = Math.max(0, Number(($('stake') || {}).value) || 0);
+  let D = 1, all = true;
+  const rows = L.map(l => { const x = findGame(l), k = x && sideOf(l, x, legKey(l)), b = x && (x.books || []).find(z => nb(z.book) === nb(name)), pr = b ? priceAt(b, k, l) : null;
+    if (pr == null) all = false; else D *= dec(pr);
+    return `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)"><span>${esc(l.leg)}${l.game ? `<br><span class="small">${esc(l.game)}</span>` : ''}</span><b>${pr == null ? '<span class="small">not offered</span>' : esc((pr > 0 ? '+' : '') + pr)}</b></div>`; }).join('');
+  const q = bookQuote(L), best = q && q.best;
+  const mine = all ? `<div style="margin-top:8px">${L.length > 1 ? L.length + '-leg parlay' : 'Single'} at <b>${amer(D)}</b>: ${money(stake)} pays <b>${money(stake * D)}</b></div>` : `<div class="small" style="margin-top:8px">${esc(name)} does not offer every leg at these lines. Pick another book, or swap the leg marked not offered.</div>`;
+  const cmp = best ? (all && nb(best.book) === nb(name) ? `<b>${esc(name)} is the best price</b> for this ticket.` : `Best: <b>${esc(best.book)} ${amer(best.D)}</b>, ${money(stake)} pays <b>${money(stake * best.D)}</b>${all ? ` (${money(stake * (best.D - D))} more than ${esc(name)})` : ''}.`) : 'No single book offers every leg.';
+  return `<div class="bookside" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px">
+    <div style="border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:10px 12px"><div class="small" style="text-transform:uppercase;letter-spacing:.06em">Your ticket at ${esc(name)}</div>${rows}${mine}</div>
+    <div style="border:1px solid rgba(232,176,75,.45);border-radius:12px;padding:10px 12px"><div class="small" style="text-transform:uppercase;letter-spacing:.06em">The desk's best price</div><div style="margin-top:6px">${cmp}</div><div class="small" style="margin-top:6px">Change "My sportsbook" below to see the ticket at another book. Prices move: check them on the book before you place it.</div></div></div>`;
+}
+// the slip: the same quote under the ticket, then your book beside the desk's best
+{ const _calc = calc; calc = function () { _calc(); try { drawLocks(); } catch (e) {} try { const h = quoteHtml(legs); if (h) $('out').insertAdjacentHTML('beforeend', h); } catch (e) {} try { const s = bookSlipHtml(legs); if (s) $('out').insertAdjacentHTML('beforeend', s); } catch (e) {} }; }
 // the biggest payouts the desk has shown, kept for grading
 function noteBig(L, q) {
   try { if (!q || !q.best) return; const B = store.get('bigplays', []);
@@ -3303,7 +3322,7 @@ let book = Math.min(Math.max(0, store.get('book', 0) | 0), BOOKS.length - 1);
 function bookName() { return BOOKS[book][0]; }
 function bookUrl() { return BOOKS[book][1]; }
 $('book').innerHTML = BOOKS.map((b, i) => `<option value="${i}"${i === book ? ' selected' : ''}>${esc(b[0])}</option>`).join('');
-function syncBook() { $('place').href = bookUrl(); try { $('cashout').href = bookUrl(); $('cashout').textContent = 'Open ' + bookName(); $('place').textContent = 'Copy slip and open ' + bookName(); } catch (e) {} document.querySelectorAll('#sd-games .betlink').forEach(a => { a.href = bookUrl(); a.textContent = 'Bet at ' + bookName(); }); }
+function syncBook() { try { calc(); } catch (e) {} $('place').href = bookUrl(); try { $('cashout').href = bookUrl(); $('cashout').textContent = 'Open ' + bookName(); $('place').textContent = 'Copy slip and open ' + bookName(); } catch (e) {} document.querySelectorAll('#sd-games .betlink').forEach(a => { a.href = bookUrl(); a.textContent = 'Bet at ' + bookName(); }); }
 let bookPicked = false;   // once the person picks a book themselves, the desk stops choosing for them
 $('book').addEventListener('change', () => { book = Number($('book').value) | 0; store.set('book', book); bookPicked = true; syncBook(); });
 /* BEST BOOK, CHOSEN FOR YOU (25 Dec, "place bets ... as easy as possible"): when one listed sportsbook pays the most
@@ -4074,7 +4093,13 @@ window.__ajReady = true;
   function badge() { const n = chats.filter(unread).length, b = $('msgs-n'); if (b) { b.textContent = n; b.hidden = !n; } }
   function markRead(c, id) { if (!id || (read[c.gid] || 0) >= id) return; read[c.gid] = id; ls.set('md-chat-read', read); badge();
     try { if (wsOk) ws.send(JSON.stringify({ type: 'seen', gid: c.gid, id })); else api('seen', { gid: c.gid, id }).catch(() => {}); } catch (e) {} }
-  async function refresh() { try { const j = await api('groups'); chats = j.groups || []; badge(); if (!open && document.body.dataset.view === 'messages') draw(); } catch (e) { if (!open) draw(e); } }
+  const watchingNow = gid => open && open.gid === gid && document.body.dataset.view === 'messages' && !document.hidden;
+  async function refresh() { try { const prev = {}; chats.forEach(c => { prev[c.gid] = c.last; });
+      const j = await api('groups'); chats = j.groups || []; badge(); if (!open && document.body.dataset.view === 'messages') draw();
+      // the fallback when the live line is down: a chat that moved since the last look gets its banner too
+      for (const c of chats) if (prev[c.gid] != null && c.last > prev[c.gid] && !watchingNow(c.gid)) {
+        try { const p = await api('poll', { gid: c.gid, after: prev[c.gid] }); const m = (p.msgs || []).filter(x => !x.me).pop(); if (m) banner(c, m.name, m.text || (m.play && m.play.title) || ''); } catch (e) {} }
+    } catch (e) { if (!open) draw(e); } }
 
   /* ---- the drop-down banner: slides from the top, swipe it away or tap it to open that chat ---- */
   function banner(c, who, text) {
@@ -4096,14 +4121,18 @@ window.__ajReady = true;
       if (m.type === 'ready') { wsOk = true; live.wait = 1000; return; }
       const c = chats.find(x => x.gid === m.gid);
       if (m.type === 'new') { if (c) c.last = Math.max(c.last, m.id); else refresh();
-        if (open && open.gid === m.gid) pull(); else if (c) { badge(); if (document.body.dataset.view !== 'messages' || !open) draw && (document.body.dataset.view === 'messages' && draw()); banner(c, m.name, m.text); } else banner({ gid: m.gid, name: 'Messages' }, m.name, m.text); }
+        // Watching this very chat right now: just show it. Anywhere else -- another tab, the inbox, another chat, the
+        // page in the background -- a banner at the top and the unread count, and the open thread still updates.
+        const watching = open && open.gid === m.gid && document.body.dataset.view === 'messages' && !document.hidden;
+        if (open && open.gid === m.gid) pull();
+        if (!watching) { badge(); if (document.body.dataset.view === 'messages' && !open) draw(); if (!m.me) banner(c || { gid: m.gid, name: 'Messages' }, m.name, m.text); } }
       if (m.type === 'typing' && open && open.gid === m.gid) { const t = $('mx-typing'); if (t) { t.textContent = m.name + ' is typing…'; clearTimeout(typingT); typingT = setTimeout(() => { t.textContent = ''; }, 3500); } }
       if (m.type === 'seen' && open && open.gid === m.gid) pull(true);
     };
     ws.onclose = () => { wsOk = false; live.wait = Math.min((live.wait || 1000) * 2, 30000); setTimeout(live, live.wait); };
     ws.onerror = () => { try { ws.close(); } catch (e) {} };
   }
-  setInterval(() => { if (document.hidden) return; if (!wsOk) { if (open) pull(); else refresh(); } }, 8000);
+  setInterval(() => { if (document.hidden) return; if (!wsOk) { if (open) pull(); refresh(); } }, 8000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); if (open) pull(); } });
 
   /* ---- screens ---- */
@@ -4130,7 +4159,10 @@ window.__ajReady = true;
     if (!open) return; const c = open;
     try { const j = await api('poll', { gid: c.gid, after: quiet ? 0 : (msgs.length ? msgs[msgs.length - 1].id : 0) });
       if (open !== c) return; Object.assign(c, j.group); const i = chats.findIndex(x => x.gid === c.gid); if (i >= 0) chats[i] = c; else chats.push(c);
-      if (quiet) msgs = j.msgs; else msgs = msgs.concat(j.msgs.filter(m => !msgs.some(x => x.id === m.id)));
+      const fresh = quiet ? [] : j.msgs.filter(m => !msgs.some(x => x.id === m.id));
+      if (quiet) msgs = j.msgs; else msgs = msgs.concat(fresh);
+      if (!watchingNow(c.gid) && pull.loaded === c.gid) { const m = fresh.filter(x => !x.me).pop(); if (m) { badge(); banner(c, m.name, m.text || (m.play && m.play.title) || ''); } }
+      pull.loaded = c.gid;
       renderMsgs(); if (document.body.dataset.view === 'messages' && !document.hidden && msgs.length) markRead(c, msgs[msgs.length - 1].id);
     } catch (e) { if (e.type === 'not_member') { note('You are no longer in that chat.'); open = null; refresh(); draw(); } else { const t = $('mx-typing'); if (t) t.textContent = e.message + ' Code ' + e.code + '.'; } }
   }
@@ -4185,7 +4217,7 @@ window.__ajReady = true;
     p.innerHTML = '<p class="small" style="margin:6px 0">Tap one to send it:</p>'; L.slice(0, 30).forEach(it => { const b = document.createElement('button'); b.type = 'button'; b.className = 'mxchat'; b.innerHTML = '<span><b>' + esc(it.title) + '</b><span class="small">' + esc(it.section) + '</span></span>';
       b.onclick = async () => { try { await api('send', { gid: c.gid, text: '', play: { title: it.title, text: it.text, section: it.section } }); p.innerHTML = ''; await pull(); note('Shared.'); } catch (e) { note(e.message + ' Code ' + e.code + '.'); } }; p.appendChild(b); });
   }
-  window.mdChat = { list: () => chats, share: async (it, gid) => { const c = chats.find(x => x.gid === gid) || chats[0]; if (!c) throw new Error('Make or join a group in Messages first.'); await api('send', { gid: c.gid, text: '', play: { title: it.title, text: it.text, section: it.section } }); return c; }, open: g => { const c = chats.find(x => x.gid === g); go(); if (c) openChat(c); }, refresh, _api: api };
+  window.mdChat = { list: () => chats, share: async (it, gid) => { const c = chats.find(x => x.gid === gid) || chats[0]; if (!c) throw new Error('Make or join a group in Messages first.'); const j = await api('send', { gid: c.gid, text: '', play: { title: it.title, text: it.text, section: it.section } }); c.last = Math.max(c.last || 0, j.id || 0); markRead(c, j.id); return c; }, open: g => { const c = chats.find(x => x.gid === g); go(); if (c) openChat(c); }, refresh, _api: api };
   // an invite link opens Messages with the code filled in
   const m = /#join=([A-Za-z0-9-]{10,14})/.exec(location.hash); if (m) { draw.code = m[1].toUpperCase(); try { window.history.replaceState(null, '', '#messages'); } catch (x) {} setTimeout(() => window.dispatchEvent(new HashChangeEvent('hashchange')), 0); }
   addEventListener('hashchange', () => { if (document.body.dataset.view === 'messages') { if (open) pull(); else { refresh(); draw(); } } });
