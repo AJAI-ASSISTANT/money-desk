@@ -3011,7 +3011,7 @@ function watchOdds() {
   oddsDoc = null; drawBooks();
   try {
     oddsUnsub = oddsDb.doc('odds/' + league.toLowerCase().replace(/\s+/g, '')).onSnapshot(snap => {
-      oddsDoc = snap && snap.exists ? snap.data() : null; drawBooks();
+      oddsDoc = snap && snap.exists ? snap.data() : null; try { captureClose(oddsDoc); } catch (e) {} drawBooks();
     }, () => { oddsDoc = null; drawBooks(); });
   } catch (e) {}
 }
@@ -3039,7 +3039,9 @@ function drawBooks() {
         const sum = 1 / dec(best.away.price) + 1 / dec(best.home.price);
         if (sum < 1) out.push(`<b style="color:var(--gold)">Arbitrage:</b> ${esc(short(x.away))} ${esc(fmt(best.away.price))} at ${esc(best.away.book)} and ${esc(short(x.home))} ${esc(fmt(best.home.price))} at ${esc(best.home.book)} lock in ${((1 / sum - 1) * 100).toFixed(1)}% whatever happens.`);
       }
-      valuesOf(x).forEach(v => out.push(`<b style="color:var(--win)">Value:</b> ${esc(valueName(x, v))} ${esc(fmt(v.price))} at ${esc(v.book)} beats the market's fair chance of ${(v.fair * 100).toFixed(0)}% (+${(v.ev * 100).toFixed(1)}% expected per bet; sharp books weigh double) ${riskTag(v.fair)}`));
+      valuesOf(x).forEach(v => out.push(`<b style="color:var(--win)">Value:</b> ${esc(valueName(x, v))} ${esc(fmt(v.price))} at ${esc(v.book)} beats the market's fair chance of ${(v.fair * 100).toFixed(0)}% (+${(v.ev * 100).toFixed(1)}% expected per bet; sharp books weigh double)${esc(stakeFor(v.fair, v.price))} ${riskTag(v.fair)}`));
+      Object.entries(x.steam || {}).forEach(([k, st]) => out.push(`<b style="color:var(--gold)">Steam:</b> ${st.books} books moved ${esc(sideName(x, k))} ${st.dir === 'shorter' ? 'shorter (money coming in on it)' : 'longer (money going against it)'} since the last read. Fast, many-book moves are usually professional money.`));
+      movesOf(x).slice(0, 3).forEach(m => out.push(`<span class="small">Line move: ${esc(sideName(x, m.k))} opened ${esc(priceTxt(m.from))}, now ${esc(priceTxt(m.to))}.</span>`));
       out.push(`<span class="small">Fair chance with the margin removed: ${esc(short(x.away))} ${(fair.away * 100).toFixed(0)}%, ${esc(short(x.home))} ${(fair.home * 100).toFixed(0)}%.</span>`);
     }
     return out.length ? '<div style="margin-top:8px;font-size:14px;display:grid;gap:4px">' + out.map(t => '<div>' + t + '</div>').join('') + '</div>' : '';
@@ -3103,6 +3105,47 @@ function valueName(x, v) {
   const [mk, sd] = v.k.split(':');
   return mk === 'totals' ? (sd === 'over' ? 'Over ' : 'Under ') + v.point : short(sd === 'away' ? x.away : x.home) + (mk === 'spreads' ? ' ' + pt(v) : ' moneyline');
 }
+/* LINE MOVES AND STEAM (25 Dec). The relay keeps each game's opening, previous and closing price; these read
+   them. A move is a change of line or of at least two points of implied chance; steam is four or more books moving the same way
+   since the last read, which is usually professional money. */
+function movesOf(x) {
+  const out = [], o = x.open || {};
+  Object.keys(x.best || {}).forEach(k => { const a = o[k], b = x.best[k]; if (!a || !b) return;
+    const dp = a.point !== b.point, dc = Math.abs(impl(b.price) - impl(a.price)) >= 0.02;   // two points of implied chance: -110 to -120 counts, -105 to +100 does not
+    if (dp || dc) out.push({ k, from: a, to: b }); });
+  return out;
+}
+function sideName(x, k) { const [mk, sd] = k.split(':'); return mk === 'totals' ? (sd === 'over' ? 'Over' : 'Under') : short(sd === 'away' ? x.away : x.home) + ' ' + (MK_NAME[mk] || mk); }
+function priceTxt(c) { return (c.point != null ? (c.point > 0 ? '+' : '') + c.point + ' ' : '') + fmt(c.price); }
+function stakeFor(p, price) {   // quarter Kelly in dollars from the saved bankroll; '' when no bankroll or no edge
+  const bank = Number(store.get('bankroll', '')) || 0, D = dec(price), f = (p * D - 1) / (D - 1) / 4;
+  return bank > 0 && f > 0 ? ` Suggested stake: $${Math.max(1, Math.round(bank * Math.min(f, 0.05)))} of your $${bank} (quarter Kelly, capped at 5%).` : '';
+}
+/* AUTOMATIC CLOSING LINE (25 Dec): each pending pick on a board game takes the latest pregame best price on its own
+   line, read after read, so when the game starts the last one IS the closing price -- measured, not guessed. */
+function legKey(q, x) {
+  const leg = String(q.leg || ''), num = (leg.match(/([+-]?\d+(?:\.5)?)(?!\d)/) || [])[1];
+  const team = [['away', x.away], ['home', x.home]].find(([, n]) => leg.toLowerCase().includes(short(n).toLowerCase()) || leg.toLowerCase().includes(String(n).toLowerCase()));
+  if (/\bover\b/i.test(leg)) return num != null && !/points|rebounds|assists|yards|hits|strikeouts|shots|goals scored by|passing|rushing|receiving/i.test(leg) ? { k: 'totals:over', point: Math.abs(Number(num)) } : null;
+  if (/\bunder\b/i.test(leg)) return num != null && !/points|rebounds|assists|yards|hits|strikeouts|shots|goals scored by|passing|rushing|receiving/i.test(leg) ? { k: 'totals:under', point: Math.abs(Number(num)) } : null;
+  if (!team) return null;
+  if (/moneyline|\bml\b|to win/i.test(leg)) return { k: 'h2h:' + team[0], point: null };
+  if (num != null && /[+-]\d/.test(leg)) return { k: 'spreads:' + team[0], point: Number(num) };
+  return null;
+}
+function captureClose(doc) {
+  if (!doc || !Array.isArray(doc.games) || typeof ledger === 'undefined') return 0;
+  let n = 0;
+  ledger.preds.filter(q => q.status === 'pending').forEach(q => {
+    const g = String(q.game || '').toLowerCase();
+    const x = doc.games.find(x => !x.started && g.includes(short(x.away).toLowerCase()) && g.includes(short(x.home).toLowerCase()));
+    if (!x) return; const lk = legKey(q, x); if (!lk) return; const c = x.best && x.best[lk.k]; if (!c) return;
+    if (lk.point != null && c.point !== lk.point) return;
+    if (q.close !== c.price || q.closeSrc !== 'board') { q.close = c.price; q.closeSrc = 'board'; q.closeAt = doc.read_at || Date.now(); n++; }
+  });
+  if (n) saveLedger();
+  return n;
+}
 function fairTxt(x) {
   const a = [], h = [];
   (x.books || []).forEach(b => { const m = b.h2h; if (m && m.away && m.home) { const pa = impl(m.away.price), ph = impl(m.home.price); a.push(pa / (pa + ph)); } });
@@ -3116,7 +3159,10 @@ function oddsForPrompt() {
   let vl = ''; try { const V = g.filter(x => !x.started).flatMap(x => valuesOf(x).map(v => `${short(x.away)} @ ${short(x.home)}: ${valueName(x, v)} ${fmt(v.price)} at ${v.book}, fair ${(v.fair * 100).toFixed(1)}%, edge +${(v.ev * 100).toFixed(1)}%`));
     if (V.length) vl = `\nVALUE SPOTS the desk computed (best price beats the market's no-margin fair chance; sharp books weighted double) -- judge these from the numbers, check the news that could explain the gap before backing one, and say when a gap is probably stale news rather than value: ` + V.slice(0, 12).join('; ');
   } catch (e) {}
-  return lk + vl + `\nVERIFIED PRICES for ${league} from The Odds API (US sportsbooks), read ${agoTxt(oddsDoc.read_at)}. Use these as your price source for ${league}; quote the book shown. Use web search for news, injuries, live scores and for any game or market not listed here. If they are over 3 hours old, say the price may have moved. A game marked STARTED may have finished or show live prices: check its status before using it.\n` +
+  let mv = ''; try { const M = g.filter(x => !x.started).flatMap(x => [...Object.entries(x.steam || {}).map(([k, st]) => `${short(x.away)} @ ${short(x.home)}: STEAM ${st.books} books moved ${sideName(x, k)} ${st.dir}`), ...movesOf(x).map(m => `${short(x.away)} @ ${short(x.home)}: ${sideName(x, m.k)} opened ${priceTxt(m.from)} now ${priceTxt(m.to)}`)]);
+    if (M.length) mv = `\nLINE MOVES since the desk first saw these games (read the move: steam across many books is usually sharp money; a move against the public side is a strong signal; a move you are late to has less value left): ` + M.slice(0, 14).join('; ');
+  } catch (e) {}
+  return lk + vl + mv + `\nVERIFIED PRICES for ${league} from The Odds API (US sportsbooks), read ${agoTxt(oddsDoc.read_at)}. Use these as your price source for ${league}; quote the book shown. Use web search for news, injuries, live scores and for any game or market not listed here. If they are over 3 hours old, say the price may have moved. A game marked STARTED may have finished or show live prices: check its status before using it.\n` +
     g.map(x => `- ${x.away} @ ${x.home}${x.started ? ' [STARTED]' : ''}${fairTxt(x)}: ML ${B(x, 'h2h:away')} / ${B(x, 'h2h:home')}; spread ${B(x, 'spreads:away')} / ${B(x, 'spreads:home')}; total over ${B(x, 'totals:over')} / under ${B(x, 'totals:under')}; ${(x.books || []).length} books`).join('\n');
 }
 
@@ -3346,7 +3392,7 @@ function tiltNote(p) {
   if (today >= 6) return `That is ${today} tickets today. More bets do not raise the edge; they raise the swings. Pick the best two or three.`;
   return '';
 }
-try { window.mdEdges = { fairAll, valuesOf, valueName, tiltNote, impl, riskOf }; } catch (e) {}   // read by the page checks
+try { window.mdEdges = { fairAll, valuesOf, valueName, tiltNote, impl, riskOf, movesOf, legKey, captureClose, edgeReport, statsOf: (typeof statsOf === 'function' ? statsOf : null), getLedger: () => ledger }; } catch (e) {}   // read by the page checks
 function drawRecord() {
   const p = store.get('picks', []), won = p.filter(x => x.result === 'won'), lost = p.filter(x => x.result === 'lost');
   const net = won.reduce((m, x) => m + (Number(x.pays) || 0) - (Number(x.stake) || 0), 0) - lost.reduce((m, x) => m + (Number(x.stake) || 0), 0);
@@ -3414,13 +3460,15 @@ function statsOf(preds) {
   const withP = done.filter(q => q.p);
   const predicted = withP.length ? withP.reduce((m, q) => m + q.p, 0) / withP.length : null;
   const actual = withP.length ? withP.filter(q => q.status === 'won').length / withP.length * 100 : null;
+  const byL = {};
+  done.forEach(q => { const k = q.league || 'Other'; byL[k] = byL[k] || { w: 0, l: 0, pr: 0 }; q.status === 'won' ? (byL[k].w++, byL[k].pr += 10 * (dec(q.odds) - 1)) : (byL[k].l++, byL[k].pr -= 10); });
   const by = {};
   done.forEach(q => { const k = q.kind || 'Other'; by[k] = by[k] || { w: 0, l: 0, pr: 0 }; q.status === 'won' ? (by[k].w++, by[k].pr += 10 * (dec(q.odds) - 1)) : (by[k].l++, by[k].pr -= 10); });
   const parl = {}; preds.filter(q => q.parlay).forEach(q => { (parl[q.parlay] = parl[q.parlay] || []).push(q); });
   const pg = Object.values(parl).filter(a => a.every(q => q.status !== 'pending'));
   const pw = pg.filter(a => a.every(q => q.status === 'won' || q.status === 'push')).length;
   const wc = preds.filter(q => q.close && q.odds), beat = wc.filter(q => dec(q.odds) > dec(q.close)).length;
-  return { clvN: wc.length, clvBeat: beat, n: done.length, w: won.length, l: done.length - won.length, profit, predicted, actual, by, pTotal: pg.length, pWon: pw, pending: preds.filter(q => q.status === 'pending').length };
+  return { byL, clvN: wc.length, clvBeat: beat, n: done.length, w: won.length, l: done.length - won.length, profit, predicted, actual, by, pTotal: pg.length, pWon: pw, pending: preds.filter(q => q.status === 'pending').length };
 }
 function recordForPrompt() {
   const mine = statsOf(ledger.preds), pool = allLedgers.length ? statsOf(allLedgers) : mine;
@@ -3432,6 +3480,15 @@ function recordForPrompt() {
   if (ledger.lessons.length) t += '\nLESSONS FROM VERIFIED RESULTS:\n' + ledger.lessons.slice(-10).map(l => '- ' + l.text).join('\n');
   return t;
 }
+/* YOUR EDGE REPORT (25 Dec): where you actually win and lose, by market and by league, from graded picks (flat $10).
+   Needs at least 5 graded in a group before it calls something a strength or a leak. */
+function edgeReport(st) {
+  const groups = [...Object.entries(st.by || {}).map(([k, v]) => [k, v]), ...Object.entries(st.byL || {}).map(([k, v]) => [k, v])].filter(([, v]) => v.w + v.l >= 5);
+  if (!groups.length) return '';
+  const best = groups.slice().sort((a, b) => b[1].pr - a[1].pr)[0], worst = groups.slice().sort((a, b) => a[1].pr - b[1].pr)[0];
+  const f = ([k, v]) => `${esc(k)} ${v.w}-${v.l} (${v.pr >= 0 ? '+' : '-'}$${Math.abs(v.pr).toFixed(0)})`;
+  return `<div style="grid-column:1/-1" class="small"><b>Your edge report:</b> ${best[1].pr > 0 ? 'strongest: ' + f(best) + '. ' : 'no profitable group yet. '}${worst[1].pr < 0 && worst !== best ? 'Biggest leak: ' + f(worst) + ', so be stricter there or skip it.' : ''}</div>`;
+}
 function drawRecordBox() {
   const st = statsOf(allLedgers.length ? allLedgers : ledger.preds);
   $('recbox').innerHTML = st.n || st.pending ? `<div id="sd-recout">
@@ -3439,6 +3496,7 @@ function drawRecordBox() {
     <div>Parlays cashed<b>${st.pWon}/${st.pTotal}</b></div><div>Waiting on results<b>${st.pending}</b></div>
     ${st.clvN ? `<div style="grid-column:1/-1" class="small">Beat the closing price on <b>${st.clvBeat}/${st.clvN}</b> picks (${Math.round(st.clvBeat / st.clvN * 100)}%). Above half, over time, is the clearest sign the picks are sharp.</div>` : ''}
     ${st.predicted != null ? `<div style="grid-column:1/-1" class="small">Predicted ${st.predicted.toFixed(0)}% on average, ${st.actual.toFixed(0)}% actually won.</div>` : ''}
+    ${edgeReport(st)}
     ${Object.keys(st.by).length ? `<div style="grid-column:1/-1" class="small">${Object.entries(st.by).map(([k, v]) => `${esc(k)} ${v.w}-${v.l}`).join(' · ')}</div>` : ''}</div>` : '<p class="small">No predictions yet. Ask the desk for picks and they are logged here.</p>';
   $('lessons').innerHTML = ledger.lessons.length ? ledger.lessons.slice().reverse().map(l => `<li><b>${esc(l.day)}</b>: ${esc(l.text)}</li>`).join('') : '<li class="small">Lessons appear after results are graded.</li>';
   const rows = ledger.preds.slice().reverse().slice(0, 120);
@@ -3461,7 +3519,7 @@ Return JSON only: {"results":[{"id":"...","status":"won","final":"BOS 112-104 NY
     (r && Array.isArray(r.results) ? r.results : []).forEach(x => {
       const q = ledger.preds.find(y => y.id === x.id);
       if (!q || !['won', 'lost', 'push', 'void'].includes(x.status) || !/^https?:\/\//.test(x.source || '')) return;
-      q.status = x.status; q.final = String(x.final || '').slice(0, 60); q.src2 = String(x.source).slice(0, 200); q.graded = Date.now(); const cl = Number(x.close); if (Math.abs(cl) >= 100 && Math.abs(cl) <= 100000) q.close = cl; n++;
+      q.status = x.status; q.final = String(x.final || '').slice(0, 60); q.src2 = String(x.source).slice(0, 200); q.graded = Date.now(); const cl = Number(x.close); if (q.closeSrc !== 'board' && Math.abs(cl) >= 100 && Math.abs(cl) <= 100000) q.close = cl; n++;
     });
     const L = (r && Array.isArray(r.lessons) ? r.lessons : []).map(t => String(t).slice(0, 240)).filter(Boolean).slice(0, 3);
     L.forEach(t => ledger.lessons.push({ day: today(), text: t }));
