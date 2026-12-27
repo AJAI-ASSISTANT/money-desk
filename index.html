@@ -3840,7 +3840,7 @@ function pbSides(games, now) {   // {book: [[{leg...}, ...] per game]}
     const f = fairAll(g, true); (g.books || []).forEach(bk => { const B = bookAt(bk.book); if (!B || B[2] || !openHere(B)) return;
       const L = []; Object.keys(f).forEach(k => { const [mk, sd] = k.split(':'), c = bk[mk] && bk[mk][sd]; if (!c || !oddsOk(Number(c.price)) || (mk !== 'h2h' && c.point !== g.best[k].point)) return;
         const team = sd === 'away' ? g.away : g.home;
-        L.push({ leg: mk === 'totals' ? `${sd === 'over' ? 'Over' : 'Under'} ${c.point} (${short(g.away)} at ${short(g.home)})` : team + (mk === 'spreads' ? ' ' + (c.point > 0 ? '+' : '') + c.point : ' to win'), odds: Number(c.price), pt: c.point, mk: k, game: `${g.away} @ ${g.home}`, start: g.start, pr: f[k], ev: f[k] * dec(Number(c.price)) }); });
+        L.push({ leg: mk === 'totals' ? `${sd === 'over' ? 'Over' : 'Under'} ${c.point} (${short(g.away)} at ${short(g.home)})` : team + (mk === 'spreads' ? ' ' + (c.point > 0 ? '+' : '') + c.point : ' to win'), odds: Number(c.price), pt: c.point, mk: k, game: `${g.away} @ ${g.home}`, start: g.start, ra: g.ra, pr: f[k], ev: f[k] * dec(Number(c.price)) }); });
       if (L.length) (by[B[0]] = by[B[0]] || []).push(L); }); });
   return by;
 }
@@ -3885,12 +3885,14 @@ function pbCards(T, stake) {
 async function pbLoad(names) {   // every board as it stands (free), then a fresh read only where games are close and the prices are old
   const now = Date.now(), near = d => (d.games || []).map(g => g.start).filter(t => t > now && t - now < 40 * 3600e3).sort((a, b) => a - b)[0];
   await Promise.all(names.map(n => fetchBoard(FEED[n], true).then(d => { PB.boards[n] = d; }, () => {})));
-  const old = names.filter(n => { const d = PB.boards[n]; return !d || !d.read_at || (now - d.read_at > 30 * 60e3 && (near(d) || now - d.read_at > 20 * 3600e3)); })
+  const old = names.filter(n => { const d = PB.boards[n]; return !d || !d.read_at || (now - d.read_at > 30 * 60e3 && (near(d) || (now - d.read_at > 20 * 3600e3 && !(d.games || []).some(g => g.start > now)))); })
     .sort((a, b) => ((PB.boards[a] && near(PB.boards[a])) || 9e15) - ((PB.boards[b] && near(PB.boards[b])) || 9e15)).slice(0, names.length > 1 ? 3 : 1);
   await Promise.all(old.map(n => fetchBoard(FEED[n]).then(d => { if (d.games.length || !PB.boards[n]) PB.boards[n] = d; }, () => {})));
   const have = names.filter(n => PB.boards[n] && (PB.boards[n].games || []).length);
-  return { games: have.flatMap(n => PB.boards[n].games), read_at: Math.min(...have.map(n => PB.boards[n].read_at || now), now), have };
+  const all = have.flatMap(n => PB.boards[n].games.map(g => Object.assign({}, g, { ra: PB.boards[n].read_at || 0 }))), fresh = all.filter(g => now - g.ra < 6 * 3600e3 && g.start > now + 12 * 60e3 && g.start - now < 40 * 3600e3);
+  return { games: fresh.length >= 6 ? all.filter(g => now - g.ra < 6 * 3600e3) : all, have };   // enough fresh games: yesterday's prices stay out of it
 }
+const pbOldest = T => Math.min(Date.now(), ...T.flatMap(t => t.legs.map(l => l.ra || 0)));   // the age of the prices IN the tickets, not of some league nobody picked
 const pbAge = at => { const h = (Date.now() - at) / 3600e3; return `Prices read ${agoTxt(at)}${h > 3 ? '. <b style="color:var(--gold,#ffd166)">They are older than usual: check each price on the slip before you bet.</b>' : '; confirm on the slip.'}`; };
 let pbSeen = new Set(), pbLevel = -1;
 async function pbGo(again) {
@@ -3901,7 +3903,7 @@ async function pbGo(again) {
     if (again && T.every(t => t.legs.every(l => pbSeen.has(l.game + l.mk)))) { pbSeen = new Set(); o.skip = pbSeen; T = make(); fresh = 'That was every good combination, so this starts over. '; }
     T.forEach(t => t.legs.forEach(l => pbSeen.add(l.game + l.mk)));
     $('pbout').innerHTML = ''; if (T.length) { $('pbout').appendChild(pbCards(T, stake)); const m = document.createElement('button'); m.type = 'button'; m.id = 'sd-pbmore'; m.textContent = 'Show different picks'; m.style.marginTop = '12px'; m.addEventListener('click', () => pbGo(true)); $('pbout').appendChild(m); }
-    $('pbstat').innerHTML = T.length ? fresh + pbAge(B.read_at) + ' No parlay is certain; every leg must win.' : !B.have.length ? 'The price feed has no games for that right now. Pick All games, or ask the desk below: it searches live.' : `There are not enough games left to start${o.n ? ' for ' + o.n + ' legs' : ''} there. Pick All games${o.n ? ' or Best fit' : ''}, or ask the desk below.`;
+    $('pbstat').innerHTML = T.length ? fresh + pbAge(pbOldest(T)) + ' No parlay is certain; every leg must win.' : !B.have.length ? 'The price feed has no games for that right now. Pick All games, or ask the desk below: it searches live.' : `There are not enough games left to start${o.n ? ' for ' + o.n + ' legs' : ''} there. Pick All games${o.n ? ' or Best fit' : ''}, or ask the desk below.`;
   } catch (e) { $('pbstat').textContent = 'The prices could not be read (' + ((e && (e.code || e.message)) || 'unknown') + '). Try again in a moment.'; } finally { b.disabled = false; }
 }
 function pbDraw() { $('pblevel').innerHTML = [['All levels', '#7fb7d8', -1]].concat(RISK.map((r, i) => [r[1] === 'Long shot' ? r[1] : r[1] + ' risk', r[2], i])).map(([t, c, i]) => `<button type="button" data-lv="${i}" style="--rc:${c}" aria-pressed="${i === pbLevel}">${t}</button>`).join(''); }
@@ -3914,17 +3916,18 @@ const PB_NUM = { two: 2, three: 3, four: 4, five: 5, six: 6 };
 window.mdParlay = {
   wants: q => { q = String(q || ''); return (/\bparlays?\b|\b\d[- ]?leg(ger|s)?\b/i.test(q) || /\b(build|make|give|find|pick|suggest|show|create)\b.{0,40}\b(tickets?|legs|picks|bets|locks)\b/i.test(q)) && !/^\s*(what('s| is| are| does)|how (do|does|much|is)|why|explain|define|is a|are)\b/i.test(q) && !/^\s*check this parlay/i.test(q); },
   parse: q => { q = String(q || ''); const m = q.match(/\b(\d|two|three|four|five|six)[- ]?(leg|legs|legger|team|picks?)\b/i), st = q.match(/\$\s?(\d[\d,]*)/), lg = Object.keys(FEED).find(l => new RegExp('\\b' + l.replace(/ /g, '\\s?') + '\\b', 'i').test(q)) || (/\bcollege (foot|foot ?ball)/i.test(q) ? 'NCAAF' : /\bcollege (basket|hoops)/i.test(q) ? 'NCAAB' : /\bhockey\b/i.test(q) ? 'NHL' : /\bbasketball\b/i.test(q) ? 'NBA' : /\bfootball\b/i.test(q) ? 'NFL' : '');
-    return { n: m ? Math.min(6, Math.max(2, Number(m[1]) || PB_NUM[m[1].toLowerCase()] || 0)) : 0, stake: st ? Math.max(1, Number(st[1].replace(/,/g, ''))) : 0, league: lg, other: LEAGUES.some(l => !FEED[l] && l !== 'Soccer' && new RegExp('\\b' + l + '\\b', 'i').test(q)), deskOnly: /\b(props?|same[- ]game|sgp|player|touchdowns?|points|rebounds|assists|yards|strikeouts|goals?corer|live|in[- ]game|teaser|round robin|futures?)\b/i.test(q),
-      levels: /\b(safe\w*|low[- ]?risk|likel\w*|sure|easy|conservative)\b/i.test(q) ? [0, 1] : /\b(long ?shots?|big(gest)? pay\w*|lotto|lottery|huge|high[- ]?risk|risky|highest)\b/i.test(q) ? [2, 3, 4] : [0, 1, 2, 3, 4] }; },
+    return { n: m ? Math.min(6, Math.max(2, Number(m[1]) || PB_NUM[m[1].toLowerCase()] || 0)) : 0, stake: st ? Math.max(1, Number(st[1].replace(/,/g, ''))) : 0, league: lg, tonight: /\b(tonight|today|this (evening|afternoon))\b/i.test(q), other: LEAGUES.some(l => !FEED[l] && l !== 'Soccer' && new RegExp('\\b' + l + '\\b', 'i').test(q)), deskOnly: /\b(props?|same[- ]game|sgp|player|touchdowns?|points|rebounds|assists|yards|strikeouts|goals?corer|live|in[- ]game|teaser|round robin|futures?)\b/i.test(q),
+      levels: /\b(low\w*|safe\w*)\b.{0,25}\b(to|and|through|thru|-)\b.{0,12}\b(high\w*|risk\w*|long)|\b(all|every|each)\b.{0,12}\b(levels?|risks?)\b/i.test(q) ? [0, 1, 2, 3, 4] : /\b(safe\w*|low[- ]?risk|likel\w*|sure|easy|conservative)\b/i.test(q) ? [0, 1] : /\b(long ?shots?|big(gest)? pay\w*|lotto|lottery|huge|high[- ]?risk|risky|highest)\b/i.test(q) ? [2, 3, 4] : [0, 1, 2, 3, 4] }; },
   async inChat(q, log) {
     if (!this.wants(q)) return null; const a = this.parse(q); if (a.deskOnly || a.other) return { extra: this.format, tickets: [] };
     const stake = a.stake || Math.round(Number($('stake').value) || 100); let B = null, T = [];
-    try { B = await Promise.race([pbLoad(a.league ? [a.league] : Object.keys(FEED)), new Promise(r => setTimeout(() => r(null), 7000))]); if (B) { T = pbBuild(B.games, { n: a.n }); const L = T.filter(t => a.levels.includes(t.level)); T = L.length ? L : T; } } catch (e) {}
+    try { B = await Promise.race([pbLoad(a.league ? [a.league] : Object.keys(FEED)), new Promise(r => setTimeout(() => r(null), 7000))]); if (B) { const end = a.tonight ? new Date() : null; if (end) { if (end.getHours() >= 5) end.setDate(end.getDate() + 1); end.setHours(5, 0, 0, 0); T = pbBuild(B.games.filter(g => g.start < end.getTime()), { n: a.n }); }   // tonight means tonight, unless too little is left to play
+      if (T.length < 3) T = pbBuild(B.games, { n: a.n }); const L = T.filter(t => a.levels.includes(t.level)); T = L.length ? L : T; } } catch (e) {}
     if (!T.length) return { extra: this.format, tickets: [] };
-    const box = document.createElement('div'); box.className = 'msg ai pbmsg'; box.innerHTML = `<b>${T.length === 1 ? 'Your ticket is ready' : 'Your tickets are ready, safest first'}.</b> <span class="small">${pbAge(B.read_at)}</span>`; box.appendChild(pbCards(T, stake)); log.appendChild(box); box.scrollIntoView({ block: 'nearest' });
+    const box = document.createElement('div'); box.className = 'msg ai pbmsg'; box.innerHTML = `<b>${T.length === 1 ? 'Your ticket is ready' : 'Your tickets are ready, safest first'}.</b> <span class="small">${pbAge(pbOldest(T))}</span>`; box.appendChild(pbCards(T, stake)); log.appendChild(box); box.scrollIntoView({ block: 'nearest' });
     const text = T.map(t => pbText(t, stake)).join('\n\n');
     return { tickets: T, text, found: T.flatMap((t, i) => t.legs.map(l => ({ leg: l.leg, odds: l.odds, game: l.game, mk: l.mk, p: Math.round(l.pr * 100), ticket: i + 1, stake }))),
-      extra: `\n\nTICKETS ALREADY ON THEIR SCREEN, each with Add to bet station and Copy buttons (worked out by this desk from sportsbook prices read ${agoTxt(B.read_at)}; one licensed book each, one leg per game):\n${text}\nDo NOT repeat or rebuild them, and leave out any plays, legs or meter block. In under 130 words: search the latest injury and lineup news for these games, say which ONE ticket you would take and why, and name any leg the news makes you drop and what to swap in. Say nothing is certain once, briefly.` };
+      extra: `\n\nTICKETS ALREADY ON THEIR SCREEN, each with Add to bet station and Copy buttons (worked out by this desk from sportsbook prices read ${agoTxt(pbOldest(T))}; one licensed book each, one leg per game):\n${text}\nDo NOT repeat or rebuild them, do not send them to another section to build anything, and do not ask which state they are in: the books are already chosen. Leave out any plays, legs or meter block. In under 130 words: search the latest injury and lineup news for these games, say which ONE ticket you would take and why, and name any leg the news makes you drop and what to swap in. Say nothing is certain once, briefly.` };
   },
   format: `\n\nTHEY ASKED FOR BETS: build them now. Give up to three tickets, safest first, one short line per leg with its price, book and why. End the reply with exactly one block, which draws the Add and Copy buttons, and put nothing after it:\n\`\`\`legs\n[{"ticket":1,"leg":"Player or team and bet","odds":-110,"game":"Away Team @ Home Team","book":"FanDuel","p":56,"stake":100}]\n\`\`\`\nodds are American numbers you found in a source; p is your estimated chance in percent; every leg of every ticket goes in the block. No plays block.`,
   reply(text, log) {   // the assistant's own legs, as the same cards
