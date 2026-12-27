@@ -1416,7 +1416,8 @@ window.mdSample = mdSample;
 const PF = ['where', 'bank', 'hours', 'risk', 'skills'];
 const prof = store.get('profile', {});
 PF.forEach(k => { if (prof[k] != null) $(k).value = prof[k]; $(k).addEventListener('input', () => { prof[k] = $(k).value; store.set('profile', prof); }); });
-const profileLine = () => `THE PERSON: lives in ${$('where').value || 'an unstated place (assume the United States and say so)'}; ${prof.bank == null ? 'has not said how much money there is (never say an amount is theirs)' : 'has $' + ($('bank').value || 0) + ' to work with'} and ${$('hours').value || 0} hours a week; accepts ${$('risk').value} risk; skills and assets: ${$('skills').value || 'not stated'}.`;
+window.mdExample = id => (id === 'bank' || id === 'hours') && prof[id] == null;   // a starting number nobody typed
+const profileLine = () => `THE PERSON: lives in ${$('where').value || 'an unstated place (assume the United States and say so)'}; ${prof.bank == null ? 'has not said how much money there is (never say an amount is theirs)' : 'has $' + ($('bank').value || 0) + ' to work with'} and ${prof.hours == null ? 'has not said how many hours a week' : ($('hours').value || 0) + ' hours a week'}; accepts ${$('risk').value} risk; skills and assets: ${$('skills').value || 'not stated'}.`;
 
 /* ---------------- record ---------------- */
 let rec = store.get('record', []);
@@ -4664,7 +4665,9 @@ window.mdListing = async text => {
           if (!/^(INPUT|SELECT|TEXTAREA)$/.test(x.tagName) || /password|file|hidden/.test(x.type) || x.id === 'q') continue;
           const r = x.getBoundingClientRect(); if (!r.width) continue; n++;
           const val = x.type === 'checkbox' || x.type === 'radio' ? (x.checked ? 'ticked' : 'not ticked') : x.tagName === 'SELECT' ? ((x.selectedOptions[0] || {}).textContent || '') : x.value;
-          put(r, '(box ' + (x.getAttribute('aria-label') || x.placeholder || '') + ': ' + (String(val).trim() || 'empty') + ')'); continue;
+          /* a starting number nobody typed is not theirs (27 Dec) */
+          const eg = !!(window.mdExample && window.mdExample(x.id));
+          put(r, '(box ' + (x.getAttribute('aria-label') || x.placeholder || '') + ': ' + (eg ? 'not filled in; the ' + val + ' shown is only an example, not theirs' : String(val).trim() || 'empty') + ')'); continue;
         }
         const s = x.nodeValue.trim(), p = x.parentElement; if (!s || !p) continue;
         const r = p.getBoundingClientRect(); if (!r.width || !r.height) continue; n++;
