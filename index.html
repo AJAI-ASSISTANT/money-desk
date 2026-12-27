@@ -31,12 +31,12 @@
     onSnapshot: f => { (subs[p] = subs[p] || []).push(f); setTimeout(() => { try { f(snap(p)); } catch (e) {} }, 0); const stop = liveOdds(p);
       return () => { subs[p] = (subs[p] || []).filter(x => x !== f); stop(); }; } });
   /* LIVE ODDS (25 Dec): while the sports desk watches a league, its board comes from the desk's relay (the odds
-     key stays there), refreshed every 10 minutes; the relay itself reuses a board for 15 and guards the credits. */
+     key stays there), looked at every 10 minutes without spending a read (27 Dec: every open page was buying one, and the day's twelve were gone before the games); the relay itself reuses a board for 15 and guards the credits. */
   function liveOdds(p) {
     const m = /^odds\/([a-z]+)$/.exec(p); if (!m || !RELAY) return () => {};
     let alive = true;
     const pull = async () => { if (!alive) return; try {
-      const r = await fetch(RELAY + 'odds?league=' + m[1]); if (!r.ok) return;
+      const r = await fetch(RELAY + 'odds?league=' + m[1] + '&peek=1'); if (!r.ok) return;
       const d = await r.json(); if (alive && d && Array.isArray(d.games) && d.games.length) write(p, d);
     } catch (e) {} };
     pull(); const t = setInterval(pull, 10 * 60e3);
@@ -415,6 +415,14 @@ h2{line-height:1.2}
 .qt tr.hit td{background:rgba(255,211,107,.08)}.sub{margin:18px 0 8px;font-size:15px;letter-spacing:1px;color:var(--violet,#a66bff);text-transform:uppercase}
 .sup{margin-top:8px;padding:8px 10px;border-left:3px solid #ffd166;background:rgba(255,209,102,.07);border-radius:8px;font-size:13px;line-height:1.45}.sup b{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#ffd166;margin-bottom:2px}
 .postcard{margin-top:10px;padding:10px 12px;border:1px solid rgba(120,255,214,.35);border-radius:12px;background:rgba(120,255,214,.05)}.posttext{white-space:pre-wrap;margin:6px 0 8px;font-size:15px}.postbtns{gap:6px;flex-wrap:wrap;margin-top:6px}.pbtn{display:inline-block;padding:6px 10px;border:1px solid rgba(255,255,255,.18);border-radius:9px;text-decoration:none;white-space:nowrap}
+.pbar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px} #sdroot .pbar button,.pbar button{min-height:44px;padding:4px 2px;font-size:13px;line-height:1.15;border-radius:10px;border:1px solid rgba(255,255,255,.18);border-bottom:4px solid var(--rc,#8aa);background:rgba(255,255,255,.04);color:inherit;overflow-wrap:anywhere} .pbar button[aria-pressed=true]{background:color-mix(in srgb,var(--rc,#8aa) 30%,transparent)!important;border-color:var(--rc,#8aa)!important}
+@media(max-width:520px){.pbar{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pbgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr));gap:12px;margin-top:12px}
+.pbt{border:1px solid rgba(255,255,255,.16);border-top:4px solid var(--rc);border-radius:14px;padding:12px;background:rgba(0,0,0,.28);display:flex;flex-direction:column;gap:8px;min-width:0}
+.pbt .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.pbt .top b.t{font-size:17px}
+.pbt ol{margin:0;padding-inline-start:20px;display:grid;gap:6px}.pbt li>span{display:flex;justify-content:space-between;gap:10px}.pbt li b{white-space:nowrap}
+.pbt .big{display:flex;justify-content:space-between;gap:8px;border-top:1px solid rgba(255,255,255,.12);padding-top:8px}.pbt .big div{font-size:12px;opacity:.9}.pbt .big div b{display:block;font-size:19px;opacity:1}
+.pbt .acts{display:flex;gap:8px;margin-top:auto}.pbt .acts button.go{flex:2.2}.pbt .acts button{flex:1;padding:0 8px!important;min-height:46px;border-radius:10px;font-weight:700;font-size:15px}
 #sdroot .bq{margin-top:8px;padding:8px 10px;border:1px solid rgba(255,209,102,.4);border-radius:10px;background:rgba(255,209,102,.06);line-height:1.45} #sdroot .bigsec{margin:10px 0} #sdroot .bigrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)} #sdroot .bigrow select{min-height:32px} 
 #sdroot .arbs{margin:8px 0;padding:8px 10px;border:1px solid rgba(80,255,170,.45);border-radius:10px;background:rgba(80,255,170,.06)}#sdroot .arbrow{padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08);line-height:1.45}
 details.start{margin:10px 0 0;padding:8px 12px;border:1px solid rgba(80,255,190,.35);border-radius:12px;font-size:15px;line-height:1.45}details.start summary{cursor:pointer;font-weight:700}details.start ol{margin:6px 0 2px;padding-left:20px}details.start li{margin:3px 0}
@@ -1114,6 +1122,18 @@ section h2,#sdroot h2{font-size:23px !important}
 </header>
 
 <main>
+  <section id="sd-builder" aria-label="Parlay builder" style="grid-column:1/-1">
+    <h2>Parlay builder</h2>
+    <p class="small" style="margin:0 0 8px">Ready tickets from live sportsbook prices, safest to biggest payout. One tap adds a ticket to your bet station.</p>
+    <div class="pbar" id="sd-pblevel" role="group" aria-label="Risk level"></div>
+    <div class="row" style="margin-top:10px">
+      <label class="small">Games <select id="sd-pblg" aria-label="Which games"></select></label>
+      <label class="small">Legs <select id="sd-pbn" aria-label="How many legs"><option value="0">Best fit</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+      <label class="small">Stake $ <input id="sd-pbstake" type="number" min="1" step="1" inputmode="numeric" style="width:90px" aria-label="Stake in dollars"></label>
+      <button class="go" id="sd-pbgo" type="button">Build my parlays</button></div>
+    <p class="small" id="sd-pbstat" role="status" style="margin:8px 0 0"></p>
+    <div id="sd-pbout"></div>
+  </section>
   <section id="sd-chat" aria-label="Assistant">
     <h2>Ask the desk</h2>
     <div class="chips" id="sd-chips"></div>
@@ -1491,9 +1511,9 @@ async function mdSample(sample, input, text, o) {
   const at = performance.now(), quick = mdInstant(text); if (quick) { window.mdInstantMs = performance.now() - at; return { text: quick, sources: [], searched: false }; }
   const item = window.mdListing ? await window.mdListing(text) : '';
   const asked = input.filter(m => m.role === 'user').slice(1), prev = asked.length > 1 ? String(asked[asked.length - 2].content || '') : '';
-  let search = !!o.canSearch && (needsSearch(text) || !!item || (String(text).length < 60 && needsSearch(prev)));
+  let search = !!o.canSearch && (!!o.extra || needsSearch(text) || !!item || (String(text).length < 60 && needsSearch(prev)));
   const simple = !search && o.modelTier === 'default' && mdSimple(text);
-  const go = (s, extra) => { const { canSearch, onText, ...rest } = o, tier = simple && !s ? { modelTier: 'simple' } : {}, inp = input.slice(); inp[0] = { role: 'user', content: inp[0].content + item + extra };
+  const go = (s, extra) => { const { canSearch, onText, extra: more, ...rest } = o, tier = simple && !s ? { modelTier: 'simple' } : {}, inp = input.slice(); inp[0] = { role: 'user', content: inp[0].content + item + extra + (more || '') };
     return sample(inp, { ...rest, ...tier, webSearch: s, onText: onText && (x => { if (!/^\s*NEED/.test(x.text || '')) onText(x); }) }); };
   let r = await go(search, search || !o.canSearch ? '' : '\nLIVE SEARCH IS OFF FOR THIS QUESTION, TO BE QUICK. If a good answer needs anything that changes (offers, prices, rates, rules, news, who is open in a state), reply with exactly NEED_SEARCH and nothing else: it is switched on and you are asked again. Never tell them you could not search.');
   if (!search && o.canSearch && /^\s*NEED_?SEARCH/.test(r.text || '')) { search = true; if (o.onText) o.onText({ text: 'Checking live sources…' }); r = await go(true, ''); }
@@ -1725,12 +1745,13 @@ async function ask(text, again) {
   let heard = Date.now(); const deep = window.mdDepth(text), quiet = deep ? STALL_DEEP_MS : STALL_MS;
   const stall = setInterval(() => { if (Date.now() - heard > quiet && JOBS.has(job)) { job.stalled = true; job.c.abort(); } }, 5000); $('status').innerHTML = '<span class="spin"></span> Searching live sources…'; const h0 = heard; const hint = setTimeout(() => { if (heard === h0 && JOBS.has(job)) $('status').innerHTML = '<span class="spin"></span> Waiting for Claude. If a box asks to allow this page, press <b>Allow</b>. On a phone it can be at the bottom of the screen.'; }, 8000);
   try {
-    const r = await mdSample(sample, input, text, { canSearch, modelTier: deep ? 'complex' : 'default', cache: false, signal: job.c.signal, onText: ({ text }) => { heard = Date.now(); live.innerHTML = render(splitPlays(text).body || 'Researching…'); $('log').scrollTop = $('log').scrollHeight; } });
+    const tk = window.mdParlay ? await window.mdParlay.inChat(text, $('log')) : null; if (tk && tk.tickets.length) { remember('ai', tk.text); $('log').appendChild(live); $('log').appendChild(sb); $('status').innerHTML = '<span class="spin"></span> Tickets ready. Checking the latest news on them…'; }
+    const r = await mdSample(sample, input, text, { extra: tk ? tk.extra : '', canSearch, modelTier: deep ? 'complex' : 'default', cache: false, signal: job.c.signal, onText: ({ text }) => { heard = Date.now(); live.innerHTML = render(splitPlays(text).body || 'Researching…'); $('log').scrollTop = $('log').scrollHeight; } });
     live.remove();
-    const { body, found } = splitPlays(r.text || '');
-    addMsg('ai', body || 'No answer came back. Try again.', r.sources, found);
+    const { body, found } = splitPlays(window.mdParlay && tk ? window.mdParlay.reply(r.text, $('log')) : r.text || '');
+    addMsg('ai', body || 'No answer came back. Try again.', r.sources, found); if (tk) window.mdParlay.draw();
     remember('ai', body || 'No answer came back.', r.sources, found);
-    history.push({ role: 'assistant', content: body });
+    history.push({ role: 'assistant', content: (tk && tk.text ? tk.text + '\n\n' : '') + body });
     $('status').textContent = canSearch && !r.searched ? 'Answered from what the desk knows. Nothing in it needed a live search.' : canSearch ? 'Answered from a live search. Offers change; check the terms before you start.' : 'Answered from memory: live search is not available in this view.';
   } catch (e) {
     live.remove(); history.pop();
@@ -2695,10 +2716,14 @@ let sampleDone = false, pendAsk = [];
 /* ---------------- self-healing: retry, watchdog, health ---------------- */
 /* NO DEEP BUTTON (27 Dec, Joshua: "they want the best answers at all times ... keep the regular search as powerful").
    The desk itself decides when a question deserves longer thinking: real money, a choice that is hard to undo, or
-   somebody asking for care. Everything else stays quick and cheap. The server also decides on its own and holds the
-   day's money, so this can only ask. */
-window.mdDepth = q => { q = String(q || ''); const m = (q.match(/\$\s?[\d,]+(\.\d+)?\s?k?\b/gi) || []).map(x => parseFloat(x.replace(/[$,\s]/g, '')) * (/k$/i.test(x) ? 1000 : 1));
-  return m.some(v => v >= 200) || /\b(all[- ]?in|life savings|borrow\w*|loan|debt|mortgage|refinanc\w*|tax(es)?|irs|401k|ira|lawsuit|evict\w*|bankrupt\w*|quit my job|sign (this|a|the) (lease|contract)|scam|rug ?pull|is (this|it) (safe|legit|real)|think (hard|carefully|deep\w*)|deep(er)? (dive|research|look)|research|in detail|double.?check|are you sure|compare|which (is|one|would|should)|worth it|best (way|plan|strategy|option)|safest|business plan|step.by.step)\b/i.test(q); };
+   somebody asking for care. Everything else stays quick and cheap. The server holds the same rule
+   word for word (highStakes in brain.js; a check compares them). Until 27 Dec any mention of IRA, tax, loan or $200 meant
+   longer thinking, so "What is a Roth IRA?" waited like a life decision: now it takes a decision of the person's own. */
+window.mdDepth = q => { q = String(q || ''); if (/\b(think (hard|carefully|deep\w*)|deep(er)? (dive|research|look)|in detail|double.?check|are you sure)\b/i.test(q)) return true;
+  const mine = /\b(i|i'm|im|i've|i'd|me|my|mine|we|our|this|it)\b/i.test(q), big = (q.match(/\$\s?[\d,]+(\.\d+)?\s?k?\b|\b\d+\s?k\b/gi) || []).some(x => parseFloat(x.replace(/[$,\s]/g, '')) * (/k$/i.test(x) ? 1000 : 1) >= 200);
+  if (!mine) return big && /\b(put|bet|invest\w*|borrow\w*|spend\w*|buy\w*|sell\w*|pay\w* (off|down))\b/i.test(q) && !/^\s*(what|how|who|when|where|which)\b/i.test(q);
+  if (/\b(all[- ]?in|life savings|borrow\w*|refinanc\w*|lawsuit|sue|sued|court|evict\w*|bankrupt\w*|quit my job|sign (this|a|the) (lease|contract)|scam\w*|rug ?pull|(is|are) (this|it|they) (safe|legit|real))\b/i.test(q)) return true;
+  return (big || /\b(debt|irs|tax(es)?|401k|ira|mortgage|loan|insurance|medical|retire\w*|invest\w*|safest)\b/i.test(q)) && /\b(should i|should we|can i afford|is it worth|worth it|i owe|we owe|i have|i've|my|help me|safest|for me|put|bet|pay\w* (off|down))\b/i.test(q); };
 
 /* ---------------- supervisors: rule checks on every answer, instant and free ---------------- */
 const STALL_MS = 150e3, STALL_DEEP_MS = 240e3;
@@ -3076,6 +3101,8 @@ async function ask(text, again) {
   busy = true; const job = startJob('chat'); chatJob = job; $('send').textContent = 'Stop';
   if (!again) { addMsg('me', text); remember('me', text); }
   history.push({ role: 'user', content: text });
+  if (FEED[league] && !window.mdParlay.wants(text) && (!oddsDoc || Date.now() - (oddsDoc.read_at || 0) > 30 * 60e3)) try {   // asked something: now a fresh read is worth its credit
+    const lg = league, d = await Promise.race([fetchBoard(FEED[lg]), new Promise(r => setTimeout(() => r(null), 3500))]); if (d && lg === league && d.games.length) { oddsDoc = d; drawBooks(); } } catch (e) {}
   const turns = history.slice(-8);
   const input = [{ role: 'user', content: SYSTEM() + mdBrain(text) + (window.mdEyes ? mdEyes() : '') + '\n\n---\nConversation so far follows; answer the last message.' }, { role: 'assistant', content: 'Understood.' }, ...turns];
   const live = addMsg('ai', 'Researching…'); const sb = stopButton(job, 'Stop this request'); $('log').appendChild(sb);
@@ -3083,8 +3110,9 @@ async function ask(text, again) {
   const stall = setInterval(() => { if (Date.now() - heard > quiet && JOBS.has(job)) { job.stalled = true; job.c.abort(); } }, 5000);
   $('status').innerHTML = '<span class="spin"></span> Searching live sources…'; const h0 = heard; const hint = setTimeout(() => { if (heard === h0 && JOBS.has(job)) $('status').innerHTML = '<span class="spin"></span> Waiting for Claude. If a box asks to allow this page, press <b>Allow</b>. On a phone it can be at the bottom of the screen.'; }, 8000);
   try {
+    const tk = await window.mdParlay.inChat(text, $('log')); if (tk && tk.tickets.length) { remember('ai', tk.text, [], tk.found); $('log').appendChild(live); $('log').appendChild(sb); $('status').innerHTML = '<span class="spin"></span> Tickets ready. Checking the latest news on them…'; }
     const r = await window.mdSample(sample, input, text, {
-      canSearch, modelTier: deep ? 'complex' : 'default', cache: false, signal: job.c.signal,
+      extra: tk && tk.tickets.length ? tk.extra : '', canSearch, modelTier: deep ? 'complex' : 'default', cache: false, signal: job.c.signal,
       onText: ({ text }) => { heard = Date.now(); live.innerHTML = render(splitLegs(text).body || 'Researching…'); $('log').scrollTop = $('log').scrollHeight; }
     });
     live.remove();
@@ -3094,7 +3122,7 @@ async function ask(text, again) {
     if (found.length) logPredictions(found, 'desk');
     if (found.length) try { superviseLegs(found, $('log').lastElementChild); } catch (e) {}
     if (found.length && canSearch) verifyLegs(found, $('log').lastElementChild);
-    history.push({ role: 'assistant', content: body });
+    history.push({ role: 'assistant', content: (tk && tk.text ? tk.text + '\n\n' : '') + body });
     $('status').textContent = canSearch && !r.searched ? 'Answered from what the desk knows. Nothing in it needed a live search.' : canSearch ? 'Answered from a live search. Lines move; check before you bet.' : 'Answered from memory: live search is not available in this view.';
   } catch (e) {
     live.remove();
@@ -3166,10 +3194,10 @@ let gamesJob = null;
 const FEED = { NBA: 'nba', NFL: 'nfl', MLB: 'mlb', NHL: 'nhl', WNBA: 'wnba', NCAAF: 'ncaaf', NCAAB: 'ncaab', EPL: 'epl', 'La Liga': 'laliga', UCL: 'ucl', MLS: 'mls' };
 function drawPick() { const s = $('lgpick'); if (!s) return; const all = [...new Set(LEAGUES.concat(Object.keys(FEED)))];
   s.innerHTML = all.map(l => `<option value="${esc(l)}"${l === league ? ' selected' : ''}>${esc(l)}${FEED[l] ? '' : ' (desk lookup)'}</option>`).join(''); }
-async function fetchBoard(k) {
+async function fetchBoard(k, peek) {
   const ok = d => d && Array.isArray(d.games);
   if (window.__ajDesk) { const r = await fetch('/desk/api/odds/' + k, { cache: 'no-store' }); if (r.status === 404) return { games: [], read_at: 0, why: 'none' }; if (!r.ok) throw Object.assign(new Error('AJ answered ' + r.status), { code: 'MD-ODDS-' + r.status }); return r.json(); }
-  try { const r = await fetch((window.mdRelay || 'https://money-desk-relay.moneydesk.workers.dev/').replace(/\/?$/, '/') + 'odds?league=' + k, { cache: 'no-store' });
+  try { const r = await fetch((window.mdRelay || 'https://money-desk-relay.moneydesk.workers.dev/').replace(/\/?$/, '/') + 'odds?league=' + k + (peek ? '&peek=1' : ''), { cache: 'no-store' });
     if (!r.ok) throw Object.assign(new Error('the price feed answered ' + r.status), { code: 'MD-ODDS-' + r.status }); const d = await r.json(); if (ok(d)) return d; throw Object.assign(new Error('the price feed sent nothing readable'), { code: 'MD-ODDS-BAD' }); }
   catch (e) { if (oddsDb) { try { const sn = await oddsDb.doc('odds/' + k).get(); if (sn && sn.exists && ok(sn.data())) return sn.data(); } catch (x) {} }
     if (!e.code) e.code = 'MD-ODDS-NET'; throw e; }
@@ -3198,7 +3226,7 @@ async function loadBoards(names) {
       const head = `<h3 class="lghead" style="margin:14px 0 4px">${esc(r.n)}`;
       if (r.e) return head + `</h3><p class="small" style="color:#ffb4a8">${esc(r.n)} could not be loaded: ${esc(r.e.message)}. Code ${esc(r.e.code || 'MD-ODDS')}.</p>`;
       const G = (r.d.games || []).filter(x => !x.start || now - x.start < 4.5 * 3600e3).sort((a, b) => (isLive(b, now) - isLive(a, now)) || (a.start || 0) - (b.start || 0));
-      const age = r.d.read_at ? ' <span class="small">updated ' + agoTxt(r.d.read_at) + (r.d.why === 'daily_limit' || r.d.why === 'saving_credits' ? ' (today\'s refresh limit is used, so these are the last prices)' : '') + '</span>' : '';
+      const age = r.d.read_at ? ' <span class="small">updated ' + agoTxt(r.d.read_at) + (r.d.why === 'held_for_game_time' ? ' (the next refresh is saved for closer to game time)' : r.d.why === 'daily_limit' || r.d.why === 'saving_credits' ? ' (today\'s refresh limit is used, so these are the last prices)' : '') + '</span>' : '';
       if (!G.length) return head + age + `</h3><p class="small">No ${esc(r.n)} games on the board right now.</p>`;
       const nl = G.filter(x => isLive(x, now)).length;
       return head + (nl ? ` <span class="pill live">${nl} LIVE</span>` : '') + age + '</h3>' + G.map(x => { list.push(x.away + ' at ' + x.home + ' (' + r.n + ')'); tick.push({ matchup: x.away + ' at ' + x.home, time: isLive(x, now) ? 'LIVE' : '', moneyline: '', spread: '', total: '' }); return gameCard(x, list.length - 1, r.n, now); }).join('');
@@ -3354,8 +3382,11 @@ function legKey(l) {
   if (/\bunder\b/i.test(t)) return 'totals:under';
   return null;      // side unknown: matched by team name below
 }
+const PB = { boards: {} };   // boards the parlay builder has read, by league
+const boardGames = () => [...((oddsDoc && oddsDoc.games) || []), ...Object.values(PB.boards).flatMap(d => d.games || [])];
+const boardRead = () => (oddsDoc && oddsDoc.read_at) || Math.min(...Object.values(PB.boards).map(d => d.read_at || 0).filter(Boolean), Date.now());
 function findGame(l) {
-  const G = oddsDoc && Array.isArray(oddsDoc.games) ? oddsDoc.games : [];
+  const G = boardGames();
   const g = String(l.game || '').toLowerCase();
   let x = G.find(z => `${z.away} @ ${z.home}`.toLowerCase() === g);
   if (!x) { const t = String(l.leg || '').toLowerCase() + ' ' + g;
@@ -3378,12 +3409,13 @@ function priceAt(book, k, l) {
   return Number(c.price);
 }
 function bookQuote(L) {
-  L = (L || []).filter(l => l && l.leg); if (!L.length || !oddsDoc) return null;
+  L = (L || []).filter(l => l && l.leg); if (!L.length || !boardGames().length) return null;
   const rows = L.map(l => { const x = findGame(l); const k = x && sideOf(l, x, legKey(l)); return x && k ? { l, x, k } : null; });
   const priced = rows.filter(Boolean); if (!priced.length) return null;
   const names = new Set(); priced.forEach(r => (r.x.books || []).forEach(b => names.add(b.book)));
   const out = [];
-  names.forEach(n => { let D = 1, all = true;
+  const usable = [...names].filter(n => typeof BOOKS !== 'undefined' && bookAt(n) && openHere(bookAt(n)));   // 27 Dec: Bovada was named best, with a button to switch to it, in New York
+  (usable.length ? usable : [...names]).forEach(n => { let D = 1, all = true;
     priced.forEach(r => { const b = (r.x.books || []).find(z => z.book === n), pr = priceAt(b, r.k, r.l); if (pr == null) all = false; else D *= dec(pr); });
     if (all) out.push({ book: n, D }); });
   out.sort((a, b) => b.D - a.D);
@@ -3400,14 +3432,14 @@ function quoteHtml(L) {
   const kelly = own != null ? Math.max(0, (own * q.best.D - 1) / (q.best.D - 1)) / 4 : null;
   const size = kelly == null ? '' : kelly <= 0 ? ' At your own chances this ticket has no edge: the sizing rule says stake nothing.' : ` At your own chances, a careful size is <b>${(kelly * 100).toFixed(1)}%</b> of your betting bankroll (quarter-Kelly).`;
   return `<div class="bq"><div>Best single book for this ticket: <b>${esc(q.best.book)} ${amer(q.best.D)}</b>${q.next ? ` <span class="small">(next: ${esc(q.next.book)} ${amer(q.next.D)})</span>` : ''}</div>
-    <div class="small">${pays}. Each stake is lost in full if any leg misses.${q.missing ? ` ${q.missing} leg${q.missing > 1 ? 's are' : ' is'} not in the feed (props or other leagues): check the slip.` : ''} Prices read ${agoTxt(oddsDoc.read_at)}; confirm on the slip.${size}</div></div>`;
+    <div class="small">${pays}. Each stake is lost in full if any leg misses.${q.missing ? ` ${q.missing} leg${q.missing > 1 ? 's are' : ' is'} not in the feed (props or other leagues): check the slip.` : ''} Prices read ${agoTxt(boardRead())}; confirm on the slip.${size}</div></div>`;
 }
 /* YOUR BOOK, SIDE BY SIDE (24 Dec, Joshua: "panel that shows the selected betting platform layout side by side the
    built parlays from the desk with the chat below"). Sportsbooks refuse to be shown inside another page, and their
    logos are theirs, so this is the honest version: the ticket as your chosen book prices it, leg by leg, next to
    the desk's best price across every book. Two columns on a wide screen, stacked on a phone, chat below. */
 function bookSlipHtml(L) {
-  L = (L || []).filter(l => l && l.leg); if (!L.length || !oddsDoc || typeof BOOKS === 'undefined') return '';
+  L = (L || []).filter(l => l && l.leg); if (!L.length || !boardGames().length || typeof BOOKS === 'undefined') return '';
   const name = BOOKS[book] ? BOOKS[book][0] : ''; if (!name) return '';
   const stake = Math.max(0, Number(($('stake') || {}).value) || 0);
   let D = 1, all = true;
@@ -3490,7 +3522,9 @@ const agoTxt = ms => { const m = Math.round((Date.now() - ms) / 60e3); return m 
 const short = t => String(t || '').split(' ').slice(-1)[0];
 function watchOdds() {
   wantOdds();
-  if (!oddsDb) return;
+  if (!oddsDb) {   // the web app has no shared database, so until 27 Dec its chat and slip never saw a price. A look costs nothing (peek).
+    const lg = league; if (!FEED[lg]) { oddsDoc = null; drawBooks(); return; }
+    fetchBoard(FEED[lg], true).then(d => { if (lg === league && !oddsDb && d.games.length) { oddsDoc = d; try { captureClose(d); } catch (e) {} drawBooks(); } }, () => {}); return; }
   if (oddsUnsub) { try { oddsUnsub(); } catch (e) {} oddsUnsub = null; }
   oddsDoc = null; drawBooks();
   try {
@@ -3557,7 +3591,7 @@ $('books').addEventListener('click', e => {
    with the sharpest books (low-margin, high-limit) counted double, because pros price off them. One function,
    read by the Value tags, the ticket and the council's prompt, so all three agree. */
 const SHARP_BOOKS = /lowvig|betonline|pinnacle|circa|bookmaker|betcris|novig|prophet|sporttrade/i;
-function fairAll(x) {
+function fairAll(x, careful) {   // careful: the book's cut is taken off both sides equally (Shin's rule for two outcomes), which does not flatter an underdog
   const out = {};
   for (const [mk, a, b] of [['h2h', 'away', 'home'], ['spreads', 'away', 'home'], ['totals', 'over', 'under']]) {
     const ba = x.best && x.best[mk + ':' + a], bb = x.best && x.best[mk + ':' + b];
@@ -3565,8 +3599,9 @@ function fairAll(x) {
     let wsum = 0, pa = 0;
     (x.books || []).forEach(bk => { const m = bk[mk]; if (!m || !m[a] || !m[b]) return;
       if (mk !== 'h2h' && (m[a].point !== ba.point || m[b].point !== bb.point)) return;
-      const ia = impl(m[a].price), ib = impl(m[b].price), w = SHARP_BOOKS.test(bk.book || '') ? 2 : 1;
-      pa += w * ia / (ia + ib); wsum += w; });
+      const ia = impl(m[a].price), ib = impl(m[b].price); if (ia + ib < 0.97) return;   // soccer's draw is not on the board: two of three outcomes is no fair chance (27 Dec)
+      const w = SHARP_BOOKS.test(bk.book || '') ? 2 : 1;
+      pa += w * (careful ? Math.min(0.99, Math.max(0.01, ia - (ia + ib - 1) / 2)) : ia / (ia + ib)); wsum += w; });
     if (wsum < 2) continue;
     out[mk + ':' + a] = pa / wsum; out[mk + ':' + b] = 1 - pa / wsum;
   }
@@ -3579,7 +3614,7 @@ const RISK = [[0.65, 'Low', '#1f9a62'], [0.45, 'Medium', '#7fae2b'], [0.25, 'Hig
 function riskOf(p) { const x = Math.max(0, Math.min(1, Number(p) || 0)); const i = RISK.findIndex(r => x >= r[0]);
   return { label: RISK[i][1], color: RISK[i][2], level: 5 - i, odds: x > 0 ? (x >= 0.5 ? `${Math.round(x * 100)}% chance` : `about 1 in ${Math.max(2, Math.round(1 / x))}`) : 'unknown' }; }
 function riskTag(p) { const r = riskOf(p);
-  return `<span class="risk" title="Risk meter: ${r.label} (${r.odds})" style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap"><span style="display:inline-flex;gap:2px">${[1, 2, 3, 4, 5].map(n => `<i style="display:inline-block;width:7px;height:10px;border-radius:2px;background:${n <= r.level ? r.color : 'rgba(128,128,128,.3)'}"></i>`).join('')}</span><b style="color:${r.color};font-size:12px">${r.label} risk</b></span>`; }
+  return `<span class="risk" title="Risk meter: ${r.label} (${r.odds})" style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap"><span style="display:inline-flex;gap:2px">${[1, 2, 3, 4, 5].map(n => `<i style="display:inline-block;width:7px;height:10px;border-radius:2px;background:${n <= 6 - r.level ? r.color : 'rgba(128,128,128,.3)'}"></i>`).join('')}</span><b style="color:${r.color};font-size:12px">${r.label === 'Long shot' ? r.label : r.label + ' risk'}</b></span>`; }
 function valuesOf(x, min) {   // [{k, side, price, book, point, fair, ev}] where the best price beats the market's fair chance
   const f = fairAll(x), out = [];
   Object.keys(f).forEach(k => { const c = x.best && x.best[k]; if (!c) return; const ev = f[k] * dec(c.price) - 1;
@@ -3740,13 +3775,13 @@ $('place').addEventListener('click', e => {
 const nb = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 function stationBooks() {
   const names = BOOKS.map(b => b[0]);
-  ((oddsDoc && oddsDoc.games) || []).forEach(g => (g.books || []).forEach(b => { if (!names.some(n => nb(n) === nb(b.book))) names.push(b.book); }));
+  boardGames().forEach(g => (g.books || []).forEach(b => { if (!names.some(n => nb(n) === nb(b.book))) names.push(b.book); }));
   return names;
 }
 function legAt(l, bk) {
-  const games = (oddsDoc && oddsDoc.games) || [], text = ' ' + String(l.leg || '') + ' ' + String(l.game || '') + ' ';
+  const games = boardGames(), text = ' ' + String(l.leg || '') + ' ' + String(l.game || '') + ' ';
   const has = t => { const w = short(t); return w && new RegExp('\\b' + w.replace(/[^a-z0-9]/gi, '') + '\\b', 'i').test(text); };
-  const g = games.find(x => has(x.away) || has(x.home)); if (!g) return { why: 'not on the odds board' };
+  const g = games.find(x => `${x.away} @ ${x.home}` === l.game) || games.find(x => has(x.away) || has(x.home)); if (!g) return { why: 'not on the odds board' };
   if (g.started) return { why: 'game under way: check the live price in the book' };
   const b = (g.books || []).find(x => nb(x.book) === nb(bk)); if (!b) return { why: bk + ' has no prices for this game on the board' };
   const leg = String(l.leg || ''), side = /\b(over|under)\b/i.exec(leg);
@@ -3775,7 +3810,7 @@ function drawSlip() {
   }).join('');
   const am = D >= 2 ? '+' + Math.round((D - 1) * 100) : '-' + Math.round(100 / (D - 1));
   let best = null;
-  stationBooks().forEach(n => { let d = 1, all = true; ok.forEach(l => { const r = legAt(l, n); if (r.price == null) all = false; else d *= dec(r.price); }); if (all && (!best || d > best.d)) best = { n, d }; });
+  stationBooks().filter(n => bookAt(n) && openHere(bookAt(n))).forEach(n => { let d = 1, all = true; ok.forEach(l => { const r = legAt(l, n); if (r.price == null) all = false; else d *= dec(r.price); }); if (all && (!best || d > best.d)) best = { n, d }; });
   $('sliptot').innerHTML = `<div>${ok.length}-leg parlay at ${esc(bk)}<b>${am}</b></div><div>$${stake} returns<b>$${(stake * D).toFixed(2)}</b></div>
     <div style="grid-column:1/-1" class="small">${priced}/${ok.length} legs priced from ${esc(bk)}'s board${oddsDoc && oddsDoc.read_at ? ' (read ' + agoTxt(oddsDoc.read_at) + ')' : ''}.${best ? ` Best book for this whole parlay: <b>${esc(best.n)}</b>, returns $${(stake * best.d).toFixed(2)}.${nb(best.n) !== nb(bk) ? ` <button type="button" class="bestbk" data-best="${esc(best.n)}">Switch to it</button>` : ''}` : ''}</div>`;
 }
@@ -3792,6 +3827,115 @@ function closeStation() {
   $('station').hidden = true; document.body.classList.remove('stopen'); $('stationbtn').hidden = false; store.set('station', 0);
 }
 $('stationbtn').addEventListener('click', openStation);
+
+/* ---------------- PARLAY BUILDER (27 Dec, Joshua: "allow it to always easily create the parlays like before and even better ... add to
+   bet station or copy seamlessly ... low to high risk meter"). No AI in this part: tickets are worked out from the sportsbook price
+   boards, so they come at once, cost nothing and cannot be cut short. Rules: one licensed book per ticket; one leg per game, so the
+   chances really multiply; only a price on the number the market's fair chance was worked out for; never a game that has started. ---- */
+const PB_NAMES = ['Safest', 'Balanced', 'Bold', 'Big payout', 'Long shot'];
+const PB_BANDS = RISK.map((r, i) => [Math.max(r[0], 0.015), i ? RISK[i - 1][0] : 1]);
+function pbSides(games, now) {   // {book: [[{leg...}, ...] per game]}
+  const by = {};
+  games.forEach(g => { if (!g.start || g.start <= now + 12 * 60e3 || g.start - now > 40 * 3600e3) return;
+    const f = fairAll(g, true); (g.books || []).forEach(bk => { const B = bookAt(bk.book); if (!B || B[2] || !openHere(B)) return;
+      const L = []; Object.keys(f).forEach(k => { const [mk, sd] = k.split(':'), c = bk[mk] && bk[mk][sd]; if (!c || !oddsOk(Number(c.price)) || (mk !== 'h2h' && c.point !== g.best[k].point)) return;
+        const team = sd === 'away' ? g.away : g.home;
+        L.push({ leg: mk === 'totals' ? `${sd === 'over' ? 'Over' : 'Under'} ${c.point} (${short(g.away)} at ${short(g.home)})` : team + (mk === 'spreads' ? ' ' + (c.point > 0 ? '+' : '') + c.point : ' to win'), odds: Number(c.price), pt: c.point, mk: k, game: `${g.away} @ ${g.home}`, start: g.start, pr: f[k], ev: f[k] * dec(Number(c.price)) }); });
+      if (L.length) (by[B[0]] = by[B[0]] || []).push(L); }); });
+  return by;
+}
+function pbBuild(games, o) {   // a ticket for EVERY risk level: [{level, book, legs, chance, D, ev, off}]; off > 0 means nothing reaches that level and this is the closest there is
+  o = o || {}; const by = pbSides(games, o.now || Date.now()), none = new Set(), out = [], key = t => t.book + t.legs.map(l => l.game + l.mk).sort().join();
+  const one = (lv, skip) => { const [lo, hi] = PB_BANDS[lv]; let best = null, near = null;
+    const weigh = (book, pick, n) => { if (pick.length < n) return; const ch = pick.reduce((m, l) => m * l.pr, 1), D = pick.reduce((m, l) => m * dec(l.odds), 1), t = { level: lv, book, legs: pick, chance: ch, D, ev: ch * D, off: ch < lo ? Math.log(lo / ch) : ch >= hi ? Math.log(ch / hi) + 1e-9 : 0 };
+      if (!t.off) { if (!best || t.ev > best.ev) best = t; } else if (!near || t.off < near.off) near = t; };
+    (o.n ? [o.n] : lv < 2 ? [2, 3] : lv < 4 ? [2, 3, 4] : [3, 4, 5, 6]).forEach(n => Object.entries(by).forEach(([book, G]) => {
+      [0.15, 0.5, 0.85].forEach(w => { const t = Math.pow(lo * Math.pow(hi / lo, w), 1 / n);
+        weigh(book, G.map(L => L.filter(l => Math.abs(l.pr - t) <= 0.13 && !skip.has(l.game + l.mk)).sort((a, b) => b.ev - a.ev)[0]).filter(Boolean).sort((a, b) => b.ev - a.ev).slice(0, n), n); });
+      [1, -1].forEach(d => weigh(book, G.map(L => L.filter(l => !skip.has(l.game + l.mk)).sort((a, b) => d * (b.pr - a.pr))[0]).filter(Boolean).sort((a, b) => d * (b.pr - a.pr)).slice(0, n), n)); }));
+    return best || near; };
+  PB_BANDS.forEach((_, lv) => { let t = one(lv, o.skip || none); if (o.skip && o.skip.size && (!t || t.off > 0.35)) t = one(lv, none) || t;   // different picks, but never a worse level for the sake of being different
+    if (t && (o.only === lv || !out.some(x => key(x) === key(t)))) out.push(t); });
+  return out;
+}
+const pbWhen = t => new Date(t).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+function pbText(t, stake) { return `${PB_NAMES[t.level]} parlay (${riskOf(t.chance).label === 'Long shot' ? 'lowest chance' : riskOf(t.chance).label + ' risk'}) at ${t.book}, $${stake} stake:\n` + t.legs.map((l, i) => `${i + 1}. ${l.leg} (${fmt(l.odds)}) - ${l.game}${l.start ? ', ' + pbWhen(l.start) : ''}`).join('\n') + `\nPrice ${amer(t.D)} · $${stake} returns $${(stake * t.D).toFixed(2)} · about ${(t.chance * 100).toFixed(0)}% chance`; }
+function pbUse(t, stake, btn) {   // one tap: the ticket is in the station, at its own book, with its stake
+  if (legs.length) { snapshotUndo(); remember_parlay(legs); }
+  legs = t.legs.map(l => ({ leg: l.leg, odds: l.odds, p: Math.round(l.pr * 100), game: l.game, mk: l.mk, pt: l.pt }));
+  $('stake').value = stake; const i = BOOKS.findIndex(b => b[0] === t.book); if (i >= 0) { book = i; $('book').value = String(i); store.set('book', book); bookPicked = true; syncBook(); }
+  saveLegs(); drawLegs(); remember_parlay(legs); try { logPredictions(legs.map(l => ({ ...l })), 'builder'); } catch (e) {}
+  if (btn) { const w = btn.textContent; btn.textContent = 'Added'; setTimeout(() => { btn.textContent = w; }, 2500); }
+  if (location.hash !== '#bets') { location.hash = '#bets'; } setTimeout(() => { if ($('station').hidden) openStation(); $('stbook').value = t.book; drawSlip(); [0, 120, 400].forEach(ms => setTimeout(() => { $('station').scrollTop = 0; }, ms)); }, 60);
+}
+function pbCards(T, stake) {
+  const d = document.createElement('div'); d.className = 'pbgrid';
+  T.forEach(t => { const r = riskOf(t.chance), weak = t.legs.slice().sort((a, b) => a.pr - b.pr)[0], c = document.createElement('div'); c.className = 'pbt'; c.dataset.level = t.level; c.style.setProperty('--rc', r.color);
+    c.innerHTML = `<div class="top"><b class="t">${PB_NAMES[t.level]}</b>${riskTag(t.chance)}</div>
+      <ol>${t.legs.map(l => `<li><span><span>${esc(l.leg)}</span><b>${esc(fmt(l.odds))}</b></span><div class="small">${esc(l.game)} · ${esc(l.start ? pbWhen(l.start) : 'check the time')} · ${(l.pr * 100).toFixed(0)}% chance</div></li>`).join('')}</ol>
+      <div class="big"><div>$${stake} returns<b>$${(stake * t.D).toFixed(2)}</b></div><div>Price<b>${amer(t.D)}</b></div><div>Chance<b>${t.chance >= 0.1 ? (t.chance * 100).toFixed(0) : (t.chance * 100).toFixed(1)}%</b></div></div>
+      <div class="small">${t.off ? `Nothing on the board reaches ${PB_BANDS[t.level][1] === 1 ? 'low risk' : 'this level'}${t.legs.length > 3 ? ' with ' + t.legs.length + ' legs' : ''} right now; this is the closest there is. ` : ''}All at <b>${esc(t.book)}</b>. Most likely to miss: ${esc(weak.leg)}. ${t.ev >= 1.01 ? 'Priced slightly in your favor right now.' : `Book's edge ${((1 - t.ev) * 100).toFixed(0)}%.`}</div>
+      <div class="acts"><button type="button" class="go">Add to bet station</button><button type="button">Copy</button></div>`;
+    const [add, cp] = c.querySelectorAll('button'); add.addEventListener('click', () => pbUse(t, stake, add));
+    cp.addEventListener('click', async () => { const x = pbText(t, stake); let ok = false; try { await navigator.clipboard.writeText(x); ok = true; } catch (e) { const a = document.createElement('textarea'); a.value = x; a.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(a); a.select(); try { ok = document.execCommand('copy'); } catch (z) {} a.remove(); }
+      cp.textContent = ok ? 'Copied' : 'Copy blocked'; setTimeout(() => { cp.textContent = 'Copy'; }, 2500); });
+    d.appendChild(c); });
+  return d;
+}
+async function pbLoad(names) {   // every board as it stands (free), then a fresh read only where games are close and the prices are old
+  const now = Date.now(), near = d => (d.games || []).map(g => g.start).filter(t => t > now && t - now < 40 * 3600e3).sort((a, b) => a - b)[0];
+  await Promise.all(names.map(n => fetchBoard(FEED[n], true).then(d => { PB.boards[n] = d; }, () => {})));
+  const old = names.filter(n => { const d = PB.boards[n]; return !d || !d.read_at || (now - d.read_at > 30 * 60e3 && (near(d) || now - d.read_at > 20 * 3600e3)); })
+    .sort((a, b) => ((PB.boards[a] && near(PB.boards[a])) || 9e15) - ((PB.boards[b] && near(PB.boards[b])) || 9e15)).slice(0, names.length > 1 ? 3 : 1);
+  await Promise.all(old.map(n => fetchBoard(FEED[n]).then(d => { if (d.games.length || !PB.boards[n]) PB.boards[n] = d; }, () => {})));
+  const have = names.filter(n => PB.boards[n] && (PB.boards[n].games || []).length);
+  return { games: have.flatMap(n => PB.boards[n].games), read_at: Math.min(...have.map(n => PB.boards[n].read_at || now), now), have };
+}
+const pbAge = at => { const h = (Date.now() - at) / 3600e3; return `Prices read ${agoTxt(at)}${h > 3 ? '. <b style="color:var(--gold,#ffd166)">They are older than usual: check each price on the slip before you bet.</b>' : '; confirm on the slip.'}`; };
+let pbSeen = new Set(), pbLevel = -1;
+async function pbGo(again) {
+  const names = $('pblg').value === 'all' ? Object.keys(FEED) : [$('pblg').value], stake = Math.max(1, Math.round(Number($('pbstake').value) || 100)), b = $('pbgo'); if (b.disabled) return;
+  b.disabled = true; $('pbstat').innerHTML = '<span class="spin"></span> Reading the prices…';
+  try { const B = await pbLoad(names); if (!again) pbSeen = new Set();
+    const o = { n: Number($('pbn').value) || 0, skip: pbSeen, only: pbLevel }, make = () => pbBuild(B.games, o).filter(t => pbLevel < 0 || t.level === pbLevel); let T = make(), fresh = '';
+    if (again && T.every(t => t.legs.every(l => pbSeen.has(l.game + l.mk)))) { pbSeen = new Set(); o.skip = pbSeen; T = make(); fresh = 'That was every good combination, so this starts over. '; }
+    T.forEach(t => t.legs.forEach(l => pbSeen.add(l.game + l.mk)));
+    $('pbout').innerHTML = ''; if (T.length) { $('pbout').appendChild(pbCards(T, stake)); const m = document.createElement('button'); m.type = 'button'; m.id = 'sd-pbmore'; m.textContent = 'Show different picks'; m.style.marginTop = '12px'; m.addEventListener('click', () => pbGo(true)); $('pbout').appendChild(m); }
+    $('pbstat').innerHTML = T.length ? fresh + pbAge(B.read_at) + ' No parlay is certain; every leg must win.' : !B.have.length ? 'The price feed has no games for that right now. Pick All games, or ask the desk below: it searches live.' : `There are not enough games left to start${o.n ? ' for ' + o.n + ' legs' : ''} there. Pick All games${o.n ? ' or Best fit' : ''}, or ask the desk below.`;
+  } catch (e) { $('pbstat').textContent = 'The prices could not be read (' + ((e && (e.code || e.message)) || 'unknown') + '). Try again in a moment.'; } finally { b.disabled = false; }
+}
+function pbDraw() { $('pblevel').innerHTML = [['All levels', '#7fb7d8', -1]].concat(RISK.map((r, i) => [r[1] === 'Long shot' ? r[1] : r[1] + ' risk', r[2], i])).map(([t, c, i]) => `<button type="button" data-lv="${i}" style="--rc:${c}" aria-pressed="${i === pbLevel}">${t}</button>`).join(''); }
+$('pblg').innerHTML = '<option value="all">All games</option>' + Object.keys(FEED).map(l => `<option>${esc(l)}</option>`).join(''); $('pbstake').value = Number(($('stake') || {}).value) || 100; pbDraw();
+$('pblevel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; pbLevel = Number(b.dataset.lv); pbDraw(); if ($('pbout').firstChild) pbGo(); });
+$('pbgo').addEventListener('click', () => pbGo());
+/* ASKED IN WORDS, in either chat: the tickets appear first, the desk's news check follows. Props, same-game and sports the feed does not
+   carry go to the assistant whole, and its legs come back as the same cards. */
+const PB_NUM = { two: 2, three: 3, four: 4, five: 5, six: 6 };
+window.mdParlay = {
+  wants: q => { q = String(q || ''); return (/\bparlays?\b|\b\d[- ]?leg(ger|s)?\b/i.test(q) || /\b(build|make|give|find|pick|suggest|show|create)\b.{0,40}\b(tickets?|legs|picks|bets|locks)\b/i.test(q)) && !/^\s*(what('s| is| are| does)|how (do|does|much|is)|why|explain|define|is a|are)\b/i.test(q) && !/^\s*check this parlay/i.test(q); },
+  parse: q => { q = String(q || ''); const m = q.match(/\b(\d|two|three|four|five|six)[- ]?(leg|legs|legger|team|picks?)\b/i), st = q.match(/\$\s?(\d[\d,]*)/), lg = Object.keys(FEED).find(l => new RegExp('\\b' + l.replace(/ /g, '\\s?') + '\\b', 'i').test(q)) || (/\bcollege (foot|foot ?ball)/i.test(q) ? 'NCAAF' : /\bcollege (basket|hoops)/i.test(q) ? 'NCAAB' : /\bhockey\b/i.test(q) ? 'NHL' : /\bbasketball\b/i.test(q) ? 'NBA' : /\bfootball\b/i.test(q) ? 'NFL' : '');
+    return { n: m ? Math.min(6, Math.max(2, Number(m[1]) || PB_NUM[m[1].toLowerCase()] || 0)) : 0, stake: st ? Math.max(1, Number(st[1].replace(/,/g, ''))) : 0, league: lg, other: LEAGUES.some(l => !FEED[l] && l !== 'Soccer' && new RegExp('\\b' + l + '\\b', 'i').test(q)), deskOnly: /\b(props?|same[- ]game|sgp|player|touchdowns?|points|rebounds|assists|yards|strikeouts|goals?corer|live|in[- ]game|teaser|round robin|futures?)\b/i.test(q),
+      levels: /\b(safe\w*|low[- ]?risk|likel\w*|sure|easy|conservative)\b/i.test(q) ? [0, 1] : /\b(long ?shots?|big(gest)? pay\w*|lotto|lottery|huge|high[- ]?risk|risky|highest)\b/i.test(q) ? [2, 3, 4] : [0, 1, 2, 3, 4] }; },
+  async inChat(q, log) {
+    if (!this.wants(q)) return null; const a = this.parse(q); if (a.deskOnly || a.other) return { extra: this.format, tickets: [] };
+    const stake = a.stake || Math.round(Number($('stake').value) || 100); let B = null, T = [];
+    try { B = await Promise.race([pbLoad(a.league ? [a.league] : Object.keys(FEED)), new Promise(r => setTimeout(() => r(null), 7000))]); if (B) { T = pbBuild(B.games, { n: a.n }); const L = T.filter(t => a.levels.includes(t.level)); T = L.length ? L : T; } } catch (e) {}
+    if (!T.length) return { extra: this.format, tickets: [] };
+    const box = document.createElement('div'); box.className = 'msg ai pbmsg'; box.innerHTML = `<b>${T.length === 1 ? 'Your ticket is ready' : 'Your tickets are ready, safest first'}.</b> <span class="small">${pbAge(B.read_at)}</span>`; box.appendChild(pbCards(T, stake)); log.appendChild(box); box.scrollIntoView({ block: 'nearest' });
+    const text = T.map(t => pbText(t, stake)).join('\n\n');
+    return { tickets: T, text, found: T.flatMap((t, i) => t.legs.map(l => ({ leg: l.leg, odds: l.odds, game: l.game, mk: l.mk, p: Math.round(l.pr * 100), ticket: i + 1, stake }))),
+      extra: `\n\nTICKETS ALREADY ON THEIR SCREEN, each with Add to bet station and Copy buttons (worked out by this desk from sportsbook prices read ${agoTxt(B.read_at)}; one licensed book each, one leg per game):\n${text}\nDo NOT repeat or rebuild them, and leave out any plays, legs or meter block. In under 130 words: search the latest injury and lineup news for these games, say which ONE ticket you would take and why, and name any leg the news makes you drop and what to swap in. Say nothing is certain once, briefly.` };
+  },
+  format: `\n\nTHEY ASKED FOR BETS: build them now. Give up to three tickets, safest first, one short line per leg with its price, book and why. End the reply with exactly one block, which draws the Add and Copy buttons, and put nothing after it:\n\`\`\`legs\n[{"ticket":1,"leg":"Player or team and bet","odds":-110,"game":"Away Team @ Home Team","book":"FanDuel","p":56,"stake":100}]\n\`\`\`\nodds are American numbers you found in a source; p is your estimated chance in percent; every leg of every ticket goes in the block. No plays block.`,
+  reply(text, log) {   // the assistant's own legs, as the same cards
+    const { body, found } = splitLegs(String(text || '')); if (!found.length) return body; const G = {}; found.forEach(x => { const k = Number(x.ticket) || 1; (G[k] = G[k] || []).push(x); });
+    const T = Object.values(G).map(L => { const l = L.map(x => ({ leg: String(x.leg).slice(0, 80), odds: Number(x.odds), game: String(x.game || '').slice(0, 80), mk: x.mk, pr: Number(x.p) > 0 && Number(x.p) < 100 ? Number(x.p) / 100 : impl(Number(x.odds)) / (1 + MARGIN), start: 0 })), ch = l.reduce((m, z) => m * z.pr, 1), D = l.reduce((m, z) => m * dec(z.odds), 1), bk = bookAt(L[0].book || '');
+      return { level: 5 - riskOf(ch).level, book: bk ? bk[0] : bookName(), legs: l, chance: ch, D, ev: ch * D, stake: Number(L[0].stake) || 0 }; }).sort((a, b) => b.chance - a.chance);
+    this.last = { T, log }; return body; },
+  draw() { if (!this.last) return; const { T, log } = this.last; this.last = null; const box = document.createElement('div'); box.className = 'msg ai pbmsg'; box.appendChild(pbCards(T, T[0].stake || Math.round(Number($('stake').value) || 100))); log.appendChild(box); log.scrollTop = log.scrollHeight; },
+  build: pbBuild, sides: pbSides, load: pbLoad, boards: PB.boards
+};
+
 $('stclose').addEventListener('click', closeStation);
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('station').hidden) closeStation(); });
 $('stbook').addEventListener('change', drawSlip);
