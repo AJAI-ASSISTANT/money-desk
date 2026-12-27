@@ -488,6 +488,14 @@ details.sub[open]{padding-bottom:12px}.calcpick{display:flex;gap:10px;align-item
 #sdroot #sd-out strong{font-weight:600}
 #sdroot .picks li{margin-bottom:6px}
 #sdroot .betlink{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);font-weight:600;text-decoration:none;color:var(--ink)}
+#sdroot .bookrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#sdroot .bookbtn{display:inline-flex;flex-direction:column;justify-content:center;min-height:44px;padding:4px 14px;border-radius:10px;border:1px solid var(--line);font-weight:600;font-size:14px;line-height:1.2;text-decoration:none;color:var(--ink)}
+#sdroot .bookbtn small{font-weight:500;font-size:12px;opacity:.85}
+#sdroot .bookbtn.best{border-color:#3ddc97;box-shadow:inset 0 0 0 1px #3ddc97}
+#sdroot .morebooks{margin-top:8px}
+#sdroot .morebooks summary{display:flex;align-items:center;min-height:44px;cursor:pointer;font-weight:600;font-size:14px}
+#sdroot .morebooks summary::before{content:'+';margin-right:8px}
+#sdroot .morebooks[open] summary::before{content:'\2212'}
 #sdroot .betlink.go{background:var(--hot);border-color:var(--hot);color:#fff}
 #sdroot .warn{background:var(--turf);color:var(--on-turf);border-radius:16px;padding:14px 16px;font-size:14px}
 #sdroot .side{display:flex;flex-direction:column;gap:18px}
@@ -1755,9 +1763,25 @@ const ACCTS = [
     ['Fanatics Sportsbook', 'https://sportsbook.fanatics.com/', 'Sign-up bonus, odds shopping', 'ID, SSN last 4, location on'],
     ['bet365', 'https://www.bet365.com/', 'Sign-up bonus, odds shopping', 'ID, SSN last 4, location on'],
     ['BetRivers', 'https://www.betrivers.com/', 'Sign-up bonus, odds shopping', 'ID, SSN last 4, location on'],
-    ['Hard Rock Bet', 'https://www.hardrock.bet/', 'Sign-up bonus, odds shopping', 'ID, SSN last 4, location on']]],
-  ['Prediction markets', [
-    ['Kalshi', 'https://kalshi.com/', 'Event contracts, arbitrage against sportsbooks', 'ID, bank account']]],
+    ['Hard Rock Bet', 'https://www.hardrock.bet/', 'Sign-up bonus, odds shopping', 'ID, SSN last 4, location on'],
+    ['theScore Bet', 'https://www.thescore.bet/', 'Odds shopping (this was ESPN BET)', 'ID, SSN last 4, location on'],
+    ['Bally Bet', 'https://www.ballybet.com/', 'Odds shopping', 'ID, SSN last 4, location on']]],
+  ['Prediction markets (not open in every state, and sports can be left out: check in the app before you deposit)', [
+    ['Kalshi', 'https://kalshi.com/', 'Event contracts, arbitrage against sportsbooks', 'ID, bank account'],
+    ['Polymarket US', 'https://polymarket.us/', 'Event contracts', 'ID, bank account or card'],
+    ['Novig', 'https://novig.com/', 'Sports contracts against other people', 'ID, 21+'],
+    ['ProphetX', 'https://www.prophetx.co/', 'Sports contracts against other people', 'ID'],
+    ['Crypto.com Predict', 'https://crypto.com/predict', 'Event contracts', 'ID'],
+    ['Robinhood', 'https://robinhood.com/us/en/prediction-markets/', 'Event contracts beside your investing', 'Robinhood account'],
+    ['DraftKings Predictions', 'https://predictions.draftkings.com/', 'Event contracts', 'ID'],
+    ['FanDuel Predicts', 'https://www.fanduel.com/predicts', 'Event contracts', 'ID']]],
+  ["Pick'em and sweepstakes (rules differ by state: check in the app before you deposit)", [
+    ['PrizePicks', 'https://www.prizepicks.com/', 'Player picks', 'ID, location on'],
+    ['Underdog', 'https://www.underdogsports.com/', 'Player picks, drafts', 'ID, location on'],
+    ['Sleeper', 'https://sleeper.com/', 'Player picks, fantasy leagues', 'ID, location on'],
+    ['Betr Picks', 'https://www.betr.app/', 'Player picks', 'ID, location on'],
+    ['Dabble', 'https://www.dabble.com/', 'Player picks', 'ID, location on'],
+    ['Fliff', 'https://www.getfliff.com/', 'Sweepstakes coins; closed in many states', 'ID']]],
   ['Posting and promotion (sign in with Google or Apple where offered)', [
     ['Facebook', 'https://www.facebook.com/', 'Posts, groups, Marketplace', 'Phone or email'],
     ['Instagram', 'https://www.instagram.com/accounts/emailsignup/', 'Posts, reels, shop', 'Phone or email'],
@@ -3015,9 +3039,9 @@ function gameCard(x, i, lg, now) {
   const bp = k => { const c = x.best && x.best[k]; return c ? (c.point != null ? (c.point > 0 ? '+' : '') + c.point + ' ' : '') + (c.price > 0 ? '+' : '') + c.price : '—'; };
   const live = isLive(x, now), t = x.start ? new Date(x.start).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '';
   return `<div class="game"><h3>${esc(x.away)} at ${esc(x.home)}</h3><div class="small">${live ? '<span class="pill live">LIVE</span> started ' + esc(t) : '<span class="pill">PREGAME</span> ' + esc(t)}</div>
-    <div class="ln"><div>Moneyline<b>${esc(short(x.away))} ${esc(bp('h2h:away'))} · ${esc(short(x.home))} ${esc(bp('h2h:home'))}</b></div><div>Spread<b>${esc(short(x.home))} ${esc(bp('spreads:home'))}</b></div><div>Total<b>O/U ${esc(bp('totals:over'))}</b></div></div>
+    <div class="ln"><div>Moneyline<b>${esc(short(x.away))} ${esc(bp('h2h:away'))} · ${esc(short(x.home))} ${esc(bp('h2h:home'))}</b></div><div>Spread<b>${esc(short(x.home))} ${esc(bp('spreads:home'))}</b></div><div>Total<b>O/U ${esc(bp('totals:over').replace(/^\+/, ''))}</b></div></div>
     <div class="small">Best prices across ${(x.books || []).length} books.${live ? ' Live prices move fast: check the book.' : ''}</div>
-    <div class="row"><button type="button" data-g="${i}">Research this game</button><a class="betlink" href="${esc(bookUrl())}" target="_blank" rel="noopener">Bet at ${esc(bookName())}</a></div></div>`;
+    <div class="row"><button type="button" data-g="${i}">Research this game</button></div>${gameBooks(x)}</div>`;
 }
 async function loadBoards(names) {
   if (gamesJob) { gamesJob.c.abort(); return; }
@@ -3065,7 +3089,7 @@ async function loadGames() {
       <h3>${esc(x.matchup)}</h3><div class="small">${/live/i.test(x.time || '') ? '<span class="pill live">LIVE</span> ' : /final/i.test(x.time || '') ? '<span class="pill final">FINAL</span> ' : '<span class="pill">PREGAME</span> '}${esc(String(x.time || '').replace(/^(live|final)\s*:?\s*/i, ''))}</div>
       <div class="ln"><div>Moneyline<b>${esc(x.moneyline || '—')}</b></div><div>Spread<b>${esc(x.spread || '—')}</b></div><div>Total<b>${esc(x.total || '—')}</b></div></div>
       <div class="note">${esc(x.note || '')}</div><div class="small">${esc(x.book || '')}</div>
-      <div class="row"><button type="button" data-g="${i}">Research this game</button><a class="betlink" href="${esc(bookUrl())}" target="_blank" rel="noopener">Bet at ${esc(bookName())}</a></div></div>`).join('') : '';
+      <div class="row"><button type="button" data-g="${i}">Research this game</button></div>${gameBooks(null)}</div>`).join('') : '';
     $('games').dataset.list = JSON.stringify(g.map(x => x.matchup));
     fillTicker(g);
     const src = (v && Array.isArray(v.sources)) ? v.sources.filter(s => /^https?:\/\//.test(s.url || '')).slice(0, 5) : [];
@@ -3506,14 +3530,46 @@ function fillTicker(g) {
 const BOOKS = [
   ['DraftKings', 'https://sportsbook.draftkings.com/'], ['FanDuel', 'https://sportsbook.fanduel.com/'],
   ['BetMGM', 'https://sports.betmgm.com/'], ['Caesars', 'https://sportsbook.caesars.com/'],
-  ['ESPN BET', 'https://espnbet.com/'], ['Fanatics', 'https://sportsbook.fanatics.com/'],
-  ['bet365', 'https://www.bet365.com/'], ['BetRivers', 'https://www.betrivers.com/'], ['Hard Rock Bet', 'https://www.hardrock.bet/']
+  ['theScore Bet', 'https://www.thescore.bet/'], ['Fanatics', 'https://sportsbook.fanatics.com/'],
+  ['bet365', 'https://www.bet365.com/'], ['BetRivers', 'https://www.betrivers.com/'], ['Hard Rock Bet', 'https://www.hardrock.bet/'],
+  ['Bally Bet', 'https://www.ballybet.com/'],
+  // not sportsbooks: the third word is the kind. Read 26 Dec 2026 (ESPN BET became theScore Bet; Sporttrade is closed).
+  ['Kalshi', 'https://kalshi.com/', 'Prediction market'], ['Polymarket US', 'https://polymarket.us/', 'Prediction market'],
+  ['Novig', 'https://novig.com/', 'Prediction market'], ['ProphetX', 'https://www.prophetx.co/', 'Prediction market'],
+  ['Crypto.com Predict', 'https://crypto.com/predict', 'Prediction market'], ['Robinhood', 'https://robinhood.com/us/en/prediction-markets/', 'Prediction market'],
+  ['DraftKings Predictions', 'https://predictions.draftkings.com/', 'Prediction market'], ['FanDuel Predicts', 'https://www.fanduel.com/predicts', 'Prediction market'],
+  ['PrizePicks', 'https://www.prizepicks.com/', "Pick'em"], ['Underdog', 'https://www.underdogsports.com/', "Pick'em"],
+  ['Sleeper', 'https://sleeper.com/', "Pick'em"], ['Betr Picks', 'https://www.betr.app/', "Pick'em"], ['Dabble', 'https://www.dabble.com/', "Pick'em"],
+  ['Fliff', 'https://www.getfliff.com/', 'Sweepstakes']
 ];
+/* A BUTTON FOR EVERY BOOK (26 Dec: "allow a button to bet on any and all"). Under each game: one button per listed book
+   that priced it, the best moneyline marked; the rest of the list opens on a tap, and is only built then, so a board of a
+   hundred games stays light. A site the feed prices that is not on our list (offshore) is named and gets no button. */
+const BOOK_ALIAS = { espnbet: 'thescorebet', thescore: 'thescorebet', williamhill: 'caesars', caesarssportsbook: 'caesars', fanaticssportsbook: 'fanatics', hardrock: 'hardrockbet' };
+const bookAt = n => { const k = nb(n), w = BOOK_ALIAS[k] || k; return BOOKS.find(b => nb(b[0]) === w); };
+const bookBtn = (b, tag) => `<a class="bookbtn${tag ? ' best' : ''}" href="${esc(b[1])}" target="_blank" rel="noopener">${esc(b[0])}${tag ? `<small>${esc(tag)}</small>` : ''}</a>`;
+function gameBooks(x) {
+  const priced = [], off = [];
+  ((x && x.books) || []).forEach(q => { const b = bookAt(q.book); if (!b) off.push(q.book); else if (!priced.some(r => r.b === b)) priced.push({ b, q }); });
+  const ml = (r, side) => r.q.h2h && r.q.h2h[side] ? r.q.h2h[side].price : null;
+  const top = side => { const v = priced.map(r => ml(r, side)).filter(n => n != null); return v.length > 1 ? Math.max(...v) : null; }, ta = top('away'), th = top('home');
+  const btns = priced.map(r => { const t = []; if (ta != null && ml(r, 'away') === ta) t.push(short(x.away)); if (th != null && ml(r, 'home') === th) t.push(short(x.home)); return bookBtn(r.b, t.length ? 'Best: ' + t.join(', ') : ''); }).join('');
+  const offBest = [...new Set(['h2h:away', 'h2h:home', 'spreads:home', 'totals:over'].map(k => x && x.best && x.best[k] && x.best[k].book).filter(n => n && !bookAt(n)))];
+  return `${btns ? `<div class="small" style="margin-top:8px">Bet this game at</div><div class="bookrow">${btns}</div>` : ''}
+    ${offBest.length ? `<div class="small">A best price above is from ${esc(offBest.join(', '))}, not on our US-licensed list, so it has no button.</div>` : ''}
+    <details class="morebooks" data-have="${esc(priced.map(r => r.b[0]).join('|'))}"><summary>${btns ? 'More books and apps' : 'Bet this game: all books and apps'}</summary></details>`;
+}
+$('games').addEventListener('toggle', e => {
+  const d = e.target; if (!d.classList || !d.classList.contains('morebooks') || !d.open || d.dataset.built) return;
+  d.dataset.built = '1'; const have = d.dataset.have.split('|'), kinds = [...new Set(BOOKS.map(b => b[2] || 'Sportsbook'))];
+  d.insertAdjacentHTML('beforeend', '<div class="small">Not every one is open in every state. The app checks your location; confirm there before you deposit.</div>' + kinds.map(k => {
+    const L = BOOKS.filter(b => (b[2] || 'Sportsbook') === k && !have.includes(b[0])); return L.length ? `<div class="small" style="margin-top:8px"><b>${esc(k)}</b></div><div class="bookrow">${L.map(b => bookBtn(b)).join('')}</div>` : ''; }).join(''));
+}, true);
 let book = Math.min(Math.max(0, store.get('book', 0) | 0), BOOKS.length - 1);
 function bookName() { return BOOKS[book][0]; }
 function bookUrl() { return BOOKS[book][1]; }
-$('book').innerHTML = BOOKS.map((b, i) => `<option value="${i}"${i === book ? ' selected' : ''}>${esc(b[0])}</option>`).join('');
-function syncBook() { try { calc(); } catch (e) {} $('place').href = bookUrl(); try { $('cashout').href = bookUrl(); $('cashout').textContent = 'Open ' + bookName(); $('place').textContent = 'Copy slip and open ' + bookName(); } catch (e) {} document.querySelectorAll('#sd-games .betlink').forEach(a => { a.href = bookUrl(); a.textContent = 'Bet at ' + bookName(); }); }
+$('book').innerHTML = BOOKS.map((b, i) => `<option value="${i}"${i === book ? ' selected' : ''}>${esc(b[0])}${b[2] ? ' (' + esc(b[2].toLowerCase()) + ')' : ''}</option>`).join('');
+function syncBook() { try { calc(); } catch (e) {} $('place').href = bookUrl(); try { $('cashout').href = bookUrl(); $('cashout').textContent = 'Open ' + bookName(); $('place').textContent = 'Copy slip and open ' + bookName(); } catch (e) {} }
 let bookPicked = false;   // once the person picks a book themselves, the desk stops choosing for them
 $('book').addEventListener('change', () => { book = Number($('book').value) | 0; store.set('book', book); bookPicked = true; syncBook(); });
 /* BEST BOOK, CHOSEN FOR YOU (25 Dec, "place bets ... as easy as possible"): when one listed sportsbook pays the most
