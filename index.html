@@ -3208,6 +3208,23 @@ async function fetchBoard(k, peek) {
   catch (e) { if (oddsDb) { try { const sn = await oddsDb.doc('odds/' + k).get(); if (sn && sn.exists && ok(sn.data())) return sn.data(); } catch (x) {} }
     if (!e.code) e.code = 'MD-ODDS-NET'; throw e; }
 }
+/* PREDICTION-MARKET PRICES ON EACH GAME (28 Dec). Read from Kalshi and Polymarket US through the desk's own service: free, no AI, and none
+   of the odds allowance. They arrive after the board is on screen and never hold it up; with no price the card simply shows none. */
+const XCH = ['nba', 'nfl', 'nhl', 'mlb', 'wnba', 'ncaaf', 'ncaab'];
+const asOdds = p => { const n = Math.round(p < 0.5 ? 100 * (1 - p) / p : -100 * p / (1 - p)); return (n > 0 ? '+' : '') + n; };
+async function drawExchange(names) {
+  await Promise.all(names.map(n => FEED[n]).filter(k => XCH.includes(k)).map(async k => {
+    let d; try { const r = await fetch((window.mdRelay || 'https://money-desk-relay.moneydesk.workers.dev/').replace(/\/?$/, '/') + 'exchange?league=' + k, { cache: 'no-store' }); if (!r.ok) return; d = await r.json(); } catch (e) { return; }
+    const at = {}; ((d && d.games) || []).forEach(g => { at[g.away + '|' + g.home] = g; });
+    $('games').querySelectorAll('.xch').forEach(el => {
+      const g = at[el.dataset.g]; if (!g || el.dataset.done) return;
+      const c = (t, p) => esc(short(t)) + ' ' + Math.round(p * 100) + '¢ (' + asOdds(p) + ')';
+      const L = ['Kalshi', 'Polymarket US'].filter(b => g[b] && bookAt(b)); if (!L.length) return; el.dataset.done = '1';
+      el.innerHTML = '<div class="small" style="margin-top:8px">Prediction markets, to win</div><div class="bookrow">' + L.map(b => `<a class="bookbtn" href="${esc(bookAt(b)[1])}" target="_blank" rel="noopener">${esc(b)}<small>${c(g.away, g[b].away)} · ${c(g.home, g[b].home)}</small></a>`).join('') +
+        '</div><div class="small">A share costs that much and pays $1 if the team wins. Before the app\'s fee. Read ' + new Date(d.read_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + '.</div>';
+    });
+  }));
+}
 const isLive = (x, now) => x.started && x.start && now - x.start < 4.5 * 3600e3;
 function gameCard(x, i, lg, now) {
   const bp = k => { const c = x.best && x.best[k]; return c ? (c.point != null ? (c.point > 0 ? '+' : '') + c.point + ' ' : '') + (c.price > 0 ? '+' : '') + c.price : '—'; };
@@ -3240,7 +3257,7 @@ async function loadBoards(names) {
     $('games').dataset.list = JSON.stringify(list); if (tick.length) fillTicker(tick.slice(0, 40));
     const live = res.reduce((a, r) => a + (r.d ? (r.d.games || []).filter(x => isLive(x, now)).length : 0), 0), bad = res.filter(r => r.e).length;
     $('gstat').textContent = 'Updated ' + new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + '. ' + list.length + ' games' + (live ? ', ' + live + ' live' : '') + (bad ? '; ' + bad + ' league' + (bad > 1 ? 's' : '') + ' could not load (code shown there)' : '') + '. Prices from US sportsbooks; no AI cost.';
-    lastLoad = Date.now();
+    lastLoad = Date.now(); drawExchange(names).catch(() => {});
   } catch (e) { $('gstat').textContent = wasStopped(job, e) ? 'Stopped. Nothing was loaded.' : 'Could not load the games (' + ((e && e.message) || 'unknown') + ').'; }
   finally { gamesJob = null; endJob(job); $('load').textContent = 'Load games'; }
 }
@@ -3737,7 +3754,7 @@ function gameBooks(x) {
   const top = side => { const v = priced.map(r => ml(r, side)).filter(n => n != null); return v.length > 1 ? Math.max(...v) : null; }, ta = top('away'), th = top('home');
   const btns = priced.map(r => { const t = []; if (ta != null && ml(r, 'away') === ta) t.push(short(x.away)); if (th != null && ml(r, 'home') === th) t.push(short(x.home)); return bookBtn(r.b, t.length ? 'Best: ' + t.join(', ') : ''); }).join('');
   const offBest = [...new Set(['h2h:away', 'h2h:home', 'spreads:home', 'totals:over'].map(k => x && x.best && x.best[k] && x.best[k].book).filter(n => n && !(bookAt(n) && openHere(bookAt(n)))))];
-  return `${btns ? `<div class="small" style="margin-top:8px">Bet this game at</div><div class="bookrow">${btns}</div>` : ''}
+  return `<div class="xch" data-g="${esc(x.away + '|' + x.home)}"></div>${btns ? `<div class="small" style="margin-top:8px">Bet this game at</div><div class="bookrow">${btns}</div>` : ''}
     ${offBest.length ? `<div class="small">A best price above is from ${esc(offBest.join(', '))}, not on ${window.mdBooksIn && window.mdBooksIn(hisState()) ? 'the licensed list where you are' : 'our US-licensed list'}, so it has no button.</div>` : ''}
     <details class="morebooks" data-have="${esc(priced.map(r => r.b[0]).join('|'))}"><summary>${btns ? 'More books and apps' : 'Bet this game: all books and apps'}</summary></details>`;
 }
