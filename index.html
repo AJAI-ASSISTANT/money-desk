@@ -440,6 +440,7 @@ details.sub[open]{padding-bottom:12px}.calcpick{display:flex;gap:10px;align-item
 .bkcat{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));margin:10px 0}.bkcard{display:flex;gap:10px;padding:10px;border:1px solid rgba(120,200,255,.2);border-radius:12px;background:rgba(10,20,36,.45)}
 .bkcard img{width:56px;height:84px;object-fit:cover;border-radius:4px;flex:none;background:#123}.bkcard .bkm{min-width:0;font-size:13px;line-height:1.35}.bkcard b{display:block;font-size:14px}
 .bkcard .bkl{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px}.bkcard button{margin-top:6px;padding:5px 9px;font-size:12px;border-radius:9px}.bkfree{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:999px;background:rgba(46,230,166,.16);color:#2ee6a6;font-size:11px;font-weight:700}
+#owedsec details.owedwarn{border-color:rgba(255,120,120,.6);background:rgba(60,12,16,.35)}#owedsec a{display:inline-block;padding:10px 0}
 </style>
 <style id="sdstyle">
 
@@ -828,6 +829,46 @@ section h2,#sdroot h2{font-size:23px !important}
     <h2 style="margin-top:22px">Money map</h2>
     <p class="small">Every kind of real income worth knowing. Tap one to search what is live for you right now.</p>
     <div class="map" id="map"></div>
+  </section>
+
+  <section id="owedsec" data-v="find" aria-label="Money you may be owed">
+    <h2>Money you may be owed</h2>
+    <p class="small">Real money people leave behind every year. Claiming is free on the official pages below. Figures were read from those pages on December 29, 2026. This is information, not tax advice.</p>
+    <details class="sub" open><summary>Earned Income Tax Credit: up to $8,231</summary>
+      <p>For people who work and earn low to middle pay. You can get it as a refund even if you owe no tax. You must file a return to get it.</p>
+      <div class="grid2">
+        <label>Pay from work in 2026 $<input id="eE" type="number" inputmode="decimal" min="0" value="24000"></label>
+        <label>Total income (AGI) $<input id="eA" type="number" inputmode="decimal" min="0" placeholder="Same as pay"></label>
+        <label>Children who qualify<select id="eK"><option value="0">None</option><option value="1" selected>1</option><option value="2">2</option><option value="3">3 or more</option></select></label>
+        <label>How you file<select id="eF"><option value="s">Single, head of household or widowed</option><option value="j">Married, filing together</option></select></label>
+        <label>Interest, dividends and other investment income $<input id="eI" type="number" inputmode="decimal" min="0" value="0"></label>
+      </div>
+      <div class="res" id="eOut" aria-live="polite"></div>
+      <p class="small">With no children you must be 25 to 64. Everyone on the return needs a Social Security number that is valid for work. Married people filing apart qualify only in some cases.</p>
+      <p><a href="https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit/earned-income-and-earned-income-tax-credit-eitc-tables" target="_blank" rel="noopener noreferrer">IRS limits and amounts</a> · <a href="https://www.irs.gov/publications/p596" target="_blank" rel="noopener noreferrer">IRS Publication 596, the full rules</a></p></details>
+    <details class="sub"><summary>Missed it before? Go back three years</summary>
+      <p>You can still file for refunds you never claimed. For a 2023 return the last day is April 15, 2027. After that the money is gone.</p>
+      <p><a href="https://www.irs.gov/filing/time-you-can-claim-a-credit-or-refund" target="_blank" rel="noopener noreferrer">IRS: how long you have to claim</a></p></details>
+    <details class="sub"><summary>If you have or adopt children</summary>
+      <p><b>Child Tax Credit:</b> up to $2,200 a child. Up to $1,700 of it can come back as a refund.</p>
+      <p><b>Adoption Credit:</b> up to $17,670 a child. Up to $5,120 of it can come back as a refund.</p>
+      <p><a href="https://www.irs.gov/credits-deductions/individuals/refundable-tax-credits" target="_blank" rel="noopener noreferrer">IRS: credits that pay a refund</a></p></details>
+    <details class="sub"><summary>If you earn tips or overtime</summary>
+      <p><b>Tips:</b> you may deduct up to $25,000 of qualified tips.</p>
+      <p><b>Overtime:</b> up to $12,500 of the extra overtime pay, or $25,000 if you file together.</p>
+      <p>These lower the income you are taxed on. They are not a refund by themselves.</p></details>
+    <details class="sub"><summary>If you live in New York</summary>
+      <p><b>New York State earned income credit:</b> up to $199, $1,328, $2,195 or $2,469, for none, 1, 2, or 3 or more children. New York City has its own on top.</p>
+      <p><b>Empire State Child Credit:</b> $1,000 for a child under 4, and $500 for ages 4 to 16.</p>
+      <p><a href="https://www.tax.ny.gov/pit/credits/eitc-parameters.htm" target="_blank" rel="noopener noreferrer">New York earned income credit</a> · <a href="https://www.tax.ny.gov/pit/credits/empire_state_child_credit.htm" target="_blank" rel="noopener noreferrer">Empire State Child Credit</a></p></details>
+    <details class="sub"><summary>Lost accounts, refunds and deposits</summary>
+      <p>States hold old bank accounts, last paychecks, deposits and insurance money until the owner asks. Search every state you have lived in. It is always free.</p>
+      <div class="row"><button type="button" class="go" id="owedfind">Search my states live</button></div></details>
+    <details class="sub owedwarn" open><summary>Warning: the Social Security millions are not real</summary>
+      <p><b>The claim:</b> your Social Security card or birth certificate has a secret account, funded since birth, with millions you can unlock.</p>
+      <p><b>The truth: it does not exist.</b> The U.S. Treasury says so in writing. People who sold this idea, and people who tried to pay bills with it, have been prosecuted.</p>
+      <p>Anyone who asks you for a fee, your Social Security number or a form to unlock it is trying to rob you.</p>
+      <p><a href="https://treasurydirect.gov/laws-and-regulations/fraud/birth-certificate-bonds/" target="_blank" rel="noopener noreferrer">U.S. Treasury: birth certificate bonds are a fraud</a></p></details>
   </section>
 
   <section id="cashsec" data-v="cash" aria-label="Cash today">
@@ -2668,6 +2709,13 @@ function hourly() {
   $('hOut').innerHTML = box('Looks like', money(E / H) + '/hr') + box('Really pays', money(net / H) + '/hr', net / H >= 15 ? 'good' : 'bad') + box('Car cost (70¢ a mile)', money(car), 'bad') + box('You keep', money(net), net > 0 ? 'good' : 'bad') +
     `<div class="wide">${MDV.bars({ title: 'Where the money goes', labels: ['Earned', 'Costs', 'Car', 'You keep'], series: [{ name: '', values: [E, -C, -car, net] }], unit: '$', note: '70¢ a mile is the usual IRS rate for car wear, gas and insurance. Taxes not counted.' })}</div>`;
 }
+/* EARNED INCOME TAX CREDIT, 2026 (IRS tables, read 29 Dec 2026). The rates land on every published maximum and limit; checks/t55.cjs holds them there. */
+const EITC = [[8680, 7.65, 7.65, 10860, 18140, 664], [13020, 34, 15.98, 23890, 31160, 4427], [18290, 40, 21.06, 23890, 31160, 7316], [18290, 45, 21.06, 23890, 31160, 8231]];
+function eitcFor(pay, agi, kids, joint, invest) { const [top, rin, rout, one, two, most] = EITC[kids], start = joint ? two : one, inn = Math.min(most, pay * rin / 100), cut = x => Math.max(0, x - start) * rout / 100; if (invest > 12200 || pay <= 0) return 0; return Math.max(0, Math.round(Math.min(inn, most - cut(Math.max(pay, agi))))); }
+function owed() { const pay = Math.max(0, N('eE')), agi = $('eA').value === '' ? pay : Math.max(0, N('eA')), k = Number($('eK').value), v = eitcFor(pay, agi, k, $('eF').value === 'j', N('eI')), over = N('eI') > 12200;
+  $('eOut').innerHTML = box('Your credit, about', '$' + v.toLocaleString('en-US'), v > 0 ? 'good' : 'bad') + box('The most possible', '$' + EITC[k][5].toLocaleString('en-US')) + box('', `<span style="font:500 13px Inter;color:var(--dim)">${v > 0 ? 'File a 2026 return to claim it, even if you owe nothing. The IRS table can differ by a few dollars.' : over ? 'Investment income over $12,200 rules it out for 2026.' : pay <= 0 ? 'You need some pay from work to get this credit.' : 'Your income is over the limit for this choice.'}</span>`, '', true); }
+['eE', 'eA', 'eK', 'eF', 'eI'].forEach(i => $(i).addEventListener('input', owed)); owed();
+$('owedfind').addEventListener('click', () => { findOpps(MAP[0][3], MAP[0][0]); $('oppsec').scrollIntoView({ behavior: 'smooth' }); });
 const RUN = { bonus, arb, slot, flip, grow, debt, budget, goal, hourly };
 let slotTimer = null;
 function run() { if (tab === 'slot') { clearTimeout(slotTimer); slotTimer = setTimeout(slot, 250); } else RUN[tab](); }
@@ -2902,7 +2950,8 @@ const HOWTO = {
   meet: ['Follow the drawing from top to bottom to see how a question becomes an answer.', 'Read Who can see what: your chats are yours alone.', 'Tap any example to ask it now.'],
   record: ['After each play, type what you did and what you made or lost.', 'Tap Add.', 'The desk learns what pays you best and suggests more of it.']
 };
-document.querySelectorAll('main section[data-v]').forEach(sec => { const v = sec.dataset.v, L = HOWTO[v]; if (!L || sec.querySelector(':scope > .howto')) return;
+HOWTO.owedsec = ['Open the ones that could fit you.', 'For the tax credit, type your pay and pick your family size.', 'Tap the official link and claim it there. Claiming is free.'];
+document.querySelectorAll('main section[data-v]').forEach(sec => { const v = sec.dataset.v, L = HOWTO[sec.id] || HOWTO[v]; if (!L || sec.querySelector(':scope > .howto')) return;
   const d = document.createElement('details'); d.className = 'howto';
   d.innerHTML = '<summary>How to use this (3 easy steps)</summary><ol>' + L.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>';
   const h = sec.querySelector(':scope > h2'); if (h) h.after(d); else sec.prepend(d); });
@@ -4706,7 +4755,7 @@ window.__ajReady = true;
         if (!watching) { badge(); if (document.body.dataset.view === 'messages' && !open) draw(); if (!m.me) banner(c || { gid: m.gid, name: 'Messages' }, m.name, m.text); } }
       if (m.type === 'typing' && open && open.gid === m.gid) { const t = $('mx-typing'); if (t) { t.textContent = m.name + ' is typing…'; clearTimeout(typingT); typingT = setTimeout(() => { t.textContent = ''; }, 3500); } }
       if (m.type === 'seen' && open && open.gid === m.gid) pull(true);
-      if (m.type === 'unsend' && open && open.gid === m.gid) { msgs = msgs.filter(x => x.id !== m.id); renderMsgs(); }
+      if (m.type === 'unsend') { if (open && open.gid === m.gid) { msgs = msgs.filter(x => x.id !== m.id); renderMsgs(); } refresh(); }
       if (m.type === 'gone') { const was = open && open.gid === m.gid; chats = chats.filter(x => x.gid !== m.gid); if (was) { open = null; note('That chat was deleted.'); }
         if (was || (document.body.dataset.view === 'messages' && !open)) draw(); badge(); }
     };
@@ -4796,7 +4845,7 @@ window.__ajReady = true;
       if (quiet) msgs = j.msgs; else msgs = msgs.concat(fresh);
       if (!watchingNow(c.gid) && pull.loaded === c.gid) { const m = fresh.filter(x => !x.me).pop(); if (m) { badge(); banner(c, m.name, m.text || (m.play && m.play.title) || ''); } }
       pull.loaded = c.gid;
-      renderMsgs(); if (document.body.dataset.view === 'messages' && !document.hidden && msgs.length) markRead(c, msgs[msgs.length - 1].id);
+      renderMsgs(); if (document.body.dataset.view === 'messages' && !document.hidden) { const top = msgs.length ? msgs[msgs.length - 1].id : 0; markRead(c, j.msgs.length < 200 ? Math.max(top, (j.group && j.group.last) || 0) : top); }   // 29 Dec: messages from before you joined, or taken back, never show, so they must not count either
     } catch (e) { if (e.type === 'not_member') { note('You are no longer in that chat.'); open = null; refresh(); draw(); } else { const t = $('mx-typing'); if (t) t.textContent = e.message + ' Code ' + e.code + '.'; } }
   }
   function thread() {
